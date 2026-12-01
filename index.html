@@ -4,35 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>খবরসেতু — দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</title>
-<meta name="description" content="বাংলাদেশের সব বড় পত্রিকা ও টিভি চ্যানেলে আজ কোন খবর সবচেয়ে বেশি আলোচিত, এক জায়গায় দেখুন। আসল খবর পড়তে সরাসরি সংবাদমাধ্যমের লিংকে যান।">
+<meta name="description" content="বাংলাদেশের পত্রিকা ও টিভি চ্যানেলে আজ কোন খবর সবচেয়ে বেশি আলোচিত, এক জায়গায় দেখুন। আসল খবর পড়তে সংবাদমাধ্যমের নিজের লিংকে যান।">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div class="wrap brand">
-    <img src="logo.svg" alt="" width="52" height="52">
-    <div>
-      <h1>খবরসেতু</h1>
-      <p>দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</p>
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <img src="logo.svg" alt="" width="44" height="44">
+      <span><b>খবরসেতু</b><small>দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</small></span>
+    </a>
+    <div class="tools">
+      <input id="q" type="search" placeholder="শিরোনামে খুঁজুন" aria-label="শিরোনামে খুঁজুন">
+      <p class="live"><i class="dot" aria-hidden="true"></i><span id="stamp">লোড হচ্ছে…</span></p>
     </div>
   </div>
 </header>
-<main class="wrap">
-  <div class="bar">
-    <div class="tabs" role="tablist" aria-label="বিভাগ">
-      <button role="tab" data-tab="trending" aria-selected="true">আলোচিত</button>
-      <button role="tab" data-tab="latest" aria-selected="false">সর্বশেষ</button>
-      <button role="tab" data-tab="sites" aria-selected="false">সব সংবাদমাধ্যম</button>
-    </div>
-    <input id="q" type="search" placeholder="শিরোনামে খুঁজুন" aria-label="শিরোনামে খুঁজুন">
-  </div>
-  <p id="status" class="status" aria-live="polite">লোড হচ্ছে…</p>
-  <section id="view"></section>
+
+<main class="wrap grid">
+  <section aria-labelledby="h-trend">
+    <h2 id="h-trend">আলোচিত</h2>
+    <p class="hint">প্রতিটি খাঁজ একটি সংবাদমাধ্যম। সবুজ মানে তারা এই বিষয়ে লিখেছে।</p>
+    <div id="trend"></div>
+  </section>
+  <aside aria-labelledby="h-late">
+    <h2 id="h-late">সর্বশেষ</h2>
+    <ol id="latest" class="late"></ol>
+  </aside>
 </main>
+
+<section class="wrap dir" aria-labelledby="h-sites">
+  <h2 id="h-sites">সব সংবাদমাধ্যম</h2>
+  <div id="sites"></div>
+</section>
+
 <footer class="wrap foot">
   <p>খবরসেতু কোনো খবর প্রকাশ করে না। এখানে শুধু শিরোনাম ও আসল সাইটের লিংক দেখানো হয়; পুরো খবর ও ছবির স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।</p>
 </footer>
