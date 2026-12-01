@@ -1,0 +1,30 @@
+name: update-news
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-news
+  cancel-in-progress: true
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch headlines
+        run: python scripts/update.py /tmp/data.json
+      - name: Publish data.json to the data branch
+        run: |
+          git config user.name "khobor-setu-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan data-tmp
+          git rm -rf . > /dev/null
+          cp /tmp/data.json data.json
+          git add data.json
+          git commit -m "update $(date -u +%FT%TZ)"
+          git push --force origin HEAD:data
