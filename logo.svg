@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="খবরসেতু">
+  <rect width="64" height="64" rx="14" fill="#0F4C4A"/>
+  <path d="M10 42 Q32 10 54 42" fill="none" stroke="#E8A317" stroke-width="5" stroke-linecap="round"/>
+  <path d="M21 30V42M32 26V42M43 30V42" stroke="#F6F8F7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M6 42H58" stroke="#F6F8F7" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="20" cy="53" r="2.5" fill="#E8A317"/><circle cx="32" cy="53" r="2.5" fill="#E8A317"/><circle cx="44" cy="53" r="2.5" fill="#E8A317"/>
+</svg>
