@@ -75,6 +75,47 @@ def local(tag):
     return tag.rsplit("}", 1)[-1]
 
 
+IMG_RE = re.compile(r'<img\b[^>]*?\bsrc=["\']([^"\']+)', re.I)
+OG_RE = re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]*>', re.I)
+
+
+def ok_img(u):
+    u = (u or "").strip()
+    if u.startswith("//"):
+        u = "https:" + u
+    if u.startswith("http://"):
+        u = "https://" + u[7:]
+    return u if u.startswith("https://") else None
+
+
+def find_image(el):
+    """ফিডের আইটেম থেকে ছবির লিংক (media/enclosure/description-এর img)"""
+    for c in el.iter():
+        n, url = local(c.tag), c.get("url")
+        if n in ("content", "thumbnail") and url and "image" in (c.get("type") or c.get("medium") or "image"):
+            return ok_img(url)
+        if n == "enclosure" and url and (c.get("type") or "").startswith("image"):
+            return ok_img(url)
+    for c in el:
+        if local(c.tag) in ("description", "encoded", "summary", "content") and c.text:
+            m = IMG_RE.search(html.unescape(c.text))
+            if m:
+                return ok_img(m.group(1))
+    return None
+
+
+def og_image(url):
+    try:
+        page = get(url, 400_000).decode("utf-8", "ignore")
+    except Exception:
+        return None
+    for tag in OG_RE.findall(page):
+        m = re.search(r'content=["\']([^"\']+)', tag, re.I)
+        if m:
+            return ok_img(urljoin(url, html.unescape(m.group(1))))
+    return None
+
+
 def clean(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(s or ""))).strip()
 
@@ -107,6 +148,7 @@ def parse_feed(raw):
             elif n in ("pubDate", "published", "updated", "date"):
                 f.setdefault("time", c.text)
         if f.get("title") and re.match(r"https?://", f.get("link", "")):
+            f["img"] = find_image(el)
             out.append(f)
     return out
 
@@ -132,7 +174,8 @@ def fetch_site(site):
             continue
         title = re.sub(r"\s+-\s+[^-]{2,40}$", "", f["title"]) if gn else f["title"]
         res.append({"source": site["name"], "type": site.get("type", "portal"), "title": title,
-                    "url": f["link"], "time": t.isoformat() if t else None})
+                    "url": f["link"], "time": t.isoformat() if t else None,
+                    "img": None if gn or site.get("images") is False else f.get("img")})
     res.sort(key=lambda x: x["time"] or "", reverse=True)
     return site, res[:PER_SITE], None, gn
 
@@ -183,7 +226,9 @@ def trending(items):
             continue
         srcs = list(by_src.values())
         title = min((m["title"] for m in srcs), key=lambda t: (len(t) < 15, len(t)))
-        rows.append({"title": title, "count": len(srcs), "cat": categorize(" ".join(m["title"] for m in srcs)),
+        pic = next((m for m in srcs if m.get("img")), None)
+        rows.append({"title": title, "count": len(srcs),
+                     "img": {"url": pic["img"], "name": pic["source"], "link": pic["url"]} if pic else None, "cat": categorize(" ".join(m["title"] for m in srcs)),
                      "time": max((m["time"] or "" for m in srcs)) or None,
                      "sources": [{"name": m["source"], "type": m["type"], "url": m["url"], "title": m["title"]} for m in srcs]})
     rows.sort(key=lambda r: (r["count"], r["time"] or ""), reverse=True)
@@ -207,11 +252,23 @@ def main():
             print(f"✓ {site['name']}: {len(res)}টি{' (Google News ব্যাকআপ)' if gn else ''}")
     if not items:
         sys.exit("কোনো সাইট থেকেই খবর আসেনি; পুরনো ডেটা রাখা হলো।")
-    latest = [{**{k: v for k, v in i.items() if k != "tk"}, "cat": categorize(i["title"])}
+    rows = trending(items)
+    noimg = {s["name"] for s in sites if s.get("images") is False}
+    for row in rows[:5]:
+        if row["img"]:
+            continue
+        for s in row["sources"][:4]:
+            if s["name"] in noimg or s["url"].startswith("https://news.google.com/"):
+                continue
+            u = og_image(s["url"])
+            if u:
+                row["img"] = {"url": u, "name": s["name"], "link": s["url"]}
+                break
+    latest = [{**{k: v for k, v in i.items() if k not in ("tk", "img")}, "cat": categorize(i["title"])}
               for i in sorted(items, key=lambda x: x["time"] or "", reverse=True)[:TOP_LATEST]]
     data = {"updated": datetime.now(timezone.utc).isoformat(),
             "sites": [{"name": s["name"], "url": s["url"], "type": s.get("type", "portal")} for s in sites],
-            "trending": trending(items), "latest": latest,
+            "trending": rows, "latest": latest,
             "stats": {"ok": len(sites) - len(failed), "total": len(sites), "failed": failed, "backup": backup}}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8")
