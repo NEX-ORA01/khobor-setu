@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>যোগাযোগ — খবরসেতু</title><meta name="description" content="খবরসেতুর সঙ্গে যোগাযোগ করুন: মতামত, ভুল সংশোধন বা সাইট যোগ-বাদের অনুরোধ।">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700;800&family=Noto+Serif+Bengali:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap top-in"><a class="brand" href="./"><img src="logo.svg" alt="" width="44" height="44"><span><b>খবরসেতু</b><small>দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</small></span></a>
+<nav class="nav" aria-label="মেনু"><a href="about.html">আমাদের সম্পর্কে</a><a href="contact.html">যোগাযোগ</a></nav></div></header>
+<main class="wrap page">
+<h1>যোগাযোগ</h1>
+<p>আপনার মতামত, পরামর্শ বা অভিযোগ আমাদের জানান। সাধারণত ২–৩ কর্মদিবসের মধ্যে উত্তর দেওয়ার চেষ্টা করি।</p>
+<h2>ইমেইল</h2><p><a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a></p>
+<h2>কী নিয়ে লিখতে পারেন</h2><ul><li>কোনো সংবাদমাধ্যম তালিকায় যোগ করার অনুরোধ</li><li>আপনার সাইট তালিকা থেকে সরানোর অনুরোধ</li><li>ভুল গ্রুপিং বা ভাঙা লিংকের খবর</li><li>বিজ্ঞাপন ও অন্যান্য প্রশ্ন</li></ul>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div><h4>খবরসেতু</h4><p>পাঠকের সময় বাঁচানোই আমাদের কাজ। ৫০+ পত্রিকা, পোর্টাল ও টিভি চ্যানেল ঘুরে না এসে এক পাতায় জানুন দেশ আজ কী নিয়ে কথা বলছে।</p><p>আমরা খবর প্রকাশ করি না; শুধু শিরোনাম ও আসল সাইটের লিংক দেখাই। পুরো খবর ও ছবির স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।</p></div>
+    <div><h4>তথ্য</h4><a href="about.html">আমাদের সম্পর্কে</a><a href="contact.html">যোগাযোগ</a><a href="privacy.html">গোপনীয়তা নীতি</a><a href="terms.html">শর্তাবলী ও দাবিত্যাগ</a></div>
+    <div><h4>দ্রুত লিংক</h4><a href="./">প্রথম পাতা</a><a href="./#h-sites">সব সংবাদমাধ্যম</a></div>
+  </div>
+  <div class="copy">© <span id="yr">2026</span> খবরসেতু। সর্বস্বত্ব সংরক্ষিত।</div>
+</footer>
+<script>document.getElementById("yr").textContent=new Date().getFullYear().toLocaleString("bn-BD",{useGrouping:false})</script>
+</body></html>
