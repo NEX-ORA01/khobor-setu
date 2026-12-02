@@ -1,7 +1,7 @@
 :root{
   --ground:#F2F5F8; --panel:#FFFFFF; --ink:#0F1D2E; --muted:#5B6B7E; --rule:#D5DDE6;
   --green:#0A8A5C; --red:#E5383B; --link:#0B5CAD; --dark:#0F1D2E; --gold:#F2B134;
-  --font:"Anek Bangla","Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;
+  --font:"Noto Sans Bengali","Hind Siliguri","Kalpurush",system-ui,sans-serif;--serif:"Noto Serif Bengali","Noto Sans Bengali",serif;
 }
 @media (prefers-color-scheme:dark){
   :root{--ground:#0A1119; --panel:#121D29; --ink:#E6EDF5; --muted:#93A4B7; --rule:#243344; --green:#3FCB94; --link:#7DB8F0; --dark:#060C12}
@@ -97,3 +97,45 @@ a.seen{opacity:.55}
 pre{margin:14px 0 0;padding:14px;overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:6px;font-size:14px}
 .admin ol{padding-left:22px}
 .bad{margin:4px 0;font-size:15px}
+
+/* ===== নতুন ডিজাইন ===== */
+body{font-size:16.5px;line-height:1.75}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 12px rgba(15,29,46,.06)}
+.brand img{border-radius:12px;box-shadow:0 2px 8px rgba(10,138,92,.3)}
+.brand b{font-family:var(--serif);letter-spacing:-.5px}
+.nav{display:flex;gap:18px;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;color:var(--muted)}.nav a:hover{color:var(--green)}
+#q{border-radius:999px;padding:8px 16px}
+.brief{background:radial-gradient(1200px 400px at 85% -10%,#1b4a52 0,transparent 60%),linear-gradient(160deg,#0B1622,#12283A)}
+.brief h2,.five h3,.topic h3{font-family:var(--serif)}
+.brief h2{border-left:5px solid var(--gold);padding-left:14px}
+.five li{background:rgba(255,255,255,.04);border:1px solid #243649;border-radius:14px;padding:16px;margin-bottom:12px}
+.five li:first-child{padding-top:16px;border-top:1px solid #243649}
+.num{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#0F1D2E;display:grid;place-items:center;font-size:20px}
+.pic{border-radius:10px}
+.cats{gap:8px;padding:16px 0;border:0}
+.cats button{padding:6px 16px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);font-size:15px}
+.cats button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.topic{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;margin-top:14px}
+.late{border-radius:14px;border:1px solid var(--rule);overflow:hidden}
+.late li:hover{background:var(--ground)}
+.dir{padding-top:50px}
+.dir .grp{margin:18px 0 8px;font-size:14px;color:var(--muted);font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;text-decoration:none;font-weight:500;font-size:15px;line-height:1.3;transition:.15s}
+.chip:hover{transform:translateY(-2px);border-color:var(--green);box-shadow:0 6px 16px rgba(15,29,46,.1);text-decoration:none!important}
+.chip img,.chip i{width:30px;height:30px;border-radius:8px;flex:none;background:#fff;object-fit:contain;border:1px solid var(--rule)}
+.chip i{display:grid;place-items:center;font:700 15px var(--font);font-style:normal;color:#fff;background:var(--green);border:0}
+.foot{margin-top:60px;padding:0;border:0;background:var(--dark);color:#B7C5D4;max-width:none}
+.foot-in{max-width:1040px;margin:0 auto;padding:40px 20px 24px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:30px}
+@media(max-width:700px){.foot-in{grid-template-columns:1fr}}
+.foot h4{margin:0 0 10px;color:#fff;font-size:16px}
+.foot a{display:block;color:#B7C5D4;text-decoration:none;padding:3px 0}.foot a:hover{color:var(--gold)}
+.foot p{margin:0 0 8px;font-size:14px}
+.copy{max-width:1040px;margin:0 auto;padding:16px 20px 28px;border-top:1px solid #243649;font-size:13px}
+/* স্থির পাতা */
+.page{max-width:760px;padding-top:36px;padding-bottom:20px}
+.page h1{font:800 clamp(28px,5vw,38px)/1.3 var(--serif);margin:0 0 6px}
+.page h2{font:700 21px var(--serif);margin:28px 0 6px}
+.page p,.page li{color:var(--ink)}
+.page .upd{color:var(--muted);font-size:14px}

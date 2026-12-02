@@ -101,12 +101,21 @@
       : [h("li", {}, empty("কিছু পাওয়া যায়নি।"))]));
   }
 
+  function chip(s) {
+    const host = new URL(s.url).hostname;
+    const a = h("a", { class: "chip", href: safe(s.url), target: "_blank", rel: "noopener noreferrer" });
+    const img = h("img", { src: "https://www.google.com/s2/favicons?sz=64&domain=" + host, alt: "", width: "30", height: "30", loading: "lazy" });
+    img.addEventListener("error", () => img.replaceWith(h("i", {}, [...s.name][0])));
+    a.append(img, h("span", {}, s.name));
+    return a;
+  }
+
   function renderSites() {
-    const rows = Object.entries(TYPES).map(([type, label]) => {
+    const rows = Object.entries(TYPES).flatMap(([type, label]) => {
       const list = data.sites.filter(s => s.type === type && hit(s.name));
-      return list.length ? h("p", {}, h("b", {}, label), list.map(s => ext(s.url, s.name))) : null;
+      return list.length ? [h("p", { class: "grp" }, label), h("div", { class: "chips" }, list.map(chip))] : [];
     });
-    $("#sites").replaceChildren(...rows.filter(Boolean));
+    $("#sites").replaceChildren(...rows);
   }
 
   function render() {
