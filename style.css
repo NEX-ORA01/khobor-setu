@@ -33,7 +33,16 @@ h2{margin:0 0 6px;font:800 24px/1.3 var(--font)}
 .brief p{margin:0 0 8px;color:#A9BACB}
 .brief .fresh{color:var(--gold);font-weight:700}
 .five{list-style:none;margin:0;padding:0}
-.five li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid #2A3B4F}
+.five li{display:grid;grid-template-columns:46px minmax(0,1fr) 168px;gap:6px 16px;padding:16px 0;border-top:1px solid #2A3B4F;align-items:start}
+.pic{display:block;position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#1B2A3C;text-decoration:none}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic small{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 4px;font-size:12px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.pic.ph{display:flex;align-items:flex-end;padding:10px 12px;color:rgba(255,255,255,.92);font:800 20px/1.2 var(--font)}
+@media (max-width:640px){
+  .five li{grid-template-columns:34px minmax(0,1fr)}
+  .five li .pic{grid-column:2;aspect-ratio:16/9;max-height:190px;width:100%}
+  .num{font-size:28px}
+}
 .five li:first-child{border-top:0;padding-top:0}
 .num{font:800 36px/1.1 var(--font);color:var(--gold)}
 .five h3{margin:0 0 6px;font:700 clamp(19px,3.2vw,24px)/1.5 var(--font);color:#fff}
