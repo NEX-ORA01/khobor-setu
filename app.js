@@ -51,11 +51,27 @@
     return h("p", { class: "from" }, commas(shown), more > 0 ? ` এবং আরও ${bn(more)}টি` : null);
   };
 
+  const TILE = { "রাজনীতি": "#5B3E96", "অর্থনীতি": "#1F6F8B", "খেলা": "#1F7A4D", "বিনোদন": "#A23B72",
+                 "আন্তর্জাতিক": "#2D5DA8", "প্রযুক্তি": "#3C6E71", "অপরাধ ও দুর্ঘটনা": "#9A3B3B" };
+
+  // ডান পাশের ছবি: আসল ছবি থাকলে সেটা (সূত্রের নামসহ, ক্লিক করলে আসল খবরে), না থাকলে বিষয়ের রঙিন কার্ড
+  function pic(t) {
+    const tile = () => h("div", { class: "pic ph", style: "background:" + (TILE[t.cat] || "#4A5B70"), "aria-hidden": "true" },
+      h("span", {}, t.cat && t.cat !== "সাধারণ" ? t.cat : "খবর"));
+    if (!t.img || !/^https:\/\//.test(t.img.url)) return tile();
+    const img = h("img", { src: t.img.url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    const box = h("a", { class: "pic", href: safe(t.img.link), "data-u": t.img.link, target: "_blank", rel: "noopener noreferrer",
+      title: t.img.name + "-এ পড়ুন" }, img, h("small", {}, "ছবি: " + t.img.name));
+    img.addEventListener("error", () => box.replaceWith(tile()));
+    return box;
+  }
+
   function renderBrief() {
     const top = data.trending.slice(0, 5);
     $("#brief").replaceChildren(...(top.length ? top.map((t, i) =>
       h("li", {}, h("span", { class: "num", "aria-hidden": "true" }, bn(i + 1)),
-        h("div", {}, h("h3", {}, t.title), cover(t), sources(t, 4)))) : [h("li", {}, empty("এখনো কোনো বিষয় একাধিক সাইটে আসেনি।"))]));
+        h("div", { class: "txt" }, h("h3", {}, t.title), cover(t), sources(t, 4)), pic(t)))
+      : [h("li", {}, empty("এখনো কোনো বিষয় একাধিক সাইটে আসেনি।"))]));
     const n = data.trending.filter(t => isNew(t.time)).length;
     $("#fresh").textContent = prevVisit && n ? `শেষবার আসার পর নতুন ${bn(n)}টি বিষয়` : "";
   }
