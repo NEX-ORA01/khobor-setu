@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>খবরসেতু — দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</title>
-<meta name="description" content="বাংলাদেশের পত্রিকা ও টিভি চ্যানেলে আজ কোন খবর সবচেয়ে বেশি আলোচিত, এক জায়গায় দেখুন। আসল খবর পড়তে সংবাদমাধ্যমের নিজের লিংকে যান।">
+<title>খবরসেতু — আজকের পাঁচ খবর, এক মিনিটে</title>
+<meta name="description" content="দেশের পত্রিকা ও টিভি চ্যানেলে আজ কোন খবর সবচেয়ে বেশি আলোচিত, এক মিনিটে জেনে নিন। আসল খবর পড়তে সংবাদমাধ্যমের নিজের লিংকে যান।">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,9 +25,22 @@
   </div>
 </header>
 
+<section class="brief" aria-labelledby="h-brief">
+  <div class="wrap brief-in">
+    <div>
+      <h2 id="h-brief">আজকের পাঁচ খবর</h2>
+      <p>এক মিনিটে জেনে নিন, দেশ এখন কী নিয়ে কথা বলছে।</p>
+      <p id="fresh" class="fresh"></p>
+    </div>
+    <ol id="brief" class="five"></ol>
+  </div>
+</section>
+
+<div class="wrap"><nav id="cats" class="cats" aria-label="বিষয়"></nav></div>
+
 <main class="wrap grid">
   <section aria-labelledby="h-trend">
-    <h2 id="h-trend">আলোচিত</h2>
+    <h2 id="h-trend">আরও আলোচিত</h2>
     <p class="hint">প্রতিটি খাঁজ একটি সংবাদমাধ্যম। সবুজ মানে তারা এই বিষয়ে লিখেছে।</p>
     <div id="trend"></div>
   </section>

@@ -1,11 +1,19 @@
 (() => {
   const DATA_URL = "https://raw.githubusercontent.com/NEX-ORA01/khobor-setu/data/data.json";
   const FALLBACK_URL = "sample-data.json";
-  const TYPES = { paper: "দৈনিক পত্রিকা", portal: "অনলাইন পোর্টাল", tv: "টিভি চ্যানেল" };
+  const TYPES = { paper: "দৈনিক পত্রিকা", portal: "অনলাইন পোর্টাল", tv: "টিভি চ্যানেল", intl: "বিদেশি বাংলা সেবা" };
+  const CATS = ["রাজনীতি", "অর্থনীতি", "খেলা", "বিনোদন", "আন্তর্জাতিক", "প্রযুক্তি", "অপরাধ ও দুর্ঘটনা"];
   const bn = n => Number(n).toLocaleString("bn-BD");
   const safe = u => (/^https?:\/\//i.test(u) ? u : "#");
   const $ = s => document.querySelector(s);
-  let data = null, q = "";
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ঠিক আছে */ } },
+  };
+  const read = new Set(store.get("ks_read", []));
+  const prevVisit = store.get("ks_last", 0);
+  let data = null, q = "", cat = "";
 
   function h(tag, props = {}, ...kids) {
     const el = document.createElement(tag);
@@ -14,10 +22,12 @@
     return el;
   }
   const ext = (href, text, title) =>
-    h("a", { href: safe(href), target: "_blank", rel: "noopener noreferrer", ...(title && { title }) }, text);
+    h("a", { href: safe(href), "data-u": href, target: "_blank", rel: "noopener noreferrer",
+             class: read.has(href) ? "seen" : "", ...(title && { title }) }, text);
   const commas = list => list.flatMap((el, i) => [i ? ", " : null, el]);
   const hit = s => !q || (s || "").toLowerCase().includes(q);
   const empty = msg => h("p", { class: "empty" }, msg);
+  const isNew = iso => prevVisit && iso && new Date(iso).getTime() > prevVisit;
 
   function ago(iso) {
     if (!iso) return "";
@@ -28,40 +38,64 @@
     return hr < 24 ? bn(hr) + " ঘণ্টা আগে" : bn(Math.floor(hr / 24)) + " দিন আগে";
   }
 
-  function strip(t) {
+  const strip = t => {
     const on = new Set(t.sources.map(s => s.name));
     return h("div", { class: "strip", role: "img", "aria-label": bn(t.count) + "টি সংবাদমাধ্যমে" },
       data.sites.map(s => h("i", { class: on.has(s.name) ? "on" : "", title: s.name })));
+  };
+  const cover = t => h("div", { class: "cover" }, strip(t),
+    h("span", {}, h("b", {}, bn(t.count)), "টি মাধ্যমে"), h("span", {}, ago(t.time)));
+  const sources = (t, max = 99) => {
+    const shown = t.sources.slice(0, max).map(s => ext(s.url, s.name, s.title));
+    const more = t.sources.length - shown.length;
+    return h("p", { class: "from" }, commas(shown), more > 0 ? ` এবং আরও ${bn(more)}টি` : null);
+  };
+
+  function renderBrief() {
+    const top = data.trending.slice(0, 5);
+    $("#brief").replaceChildren(...(top.length ? top.map((t, i) =>
+      h("li", {}, h("span", { class: "num", "aria-hidden": "true" }, bn(i + 1)),
+        h("div", {}, h("h3", {}, t.title), cover(t), sources(t, 4)))) : [h("li", {}, empty("এখনো কোনো বিষয় একাধিক সাইটে আসেনি।"))]));
+    const n = data.trending.filter(t => isNew(t.time)).length;
+    $("#fresh").textContent = prevVisit && n ? `শেষবার আসার পর নতুন ${bn(n)}টি বিষয়` : "";
+  }
+
+  function renderCats() {
+    const have = new Set([...data.trending, ...data.latest].map(x => x.cat));
+    const list = [["", "সব"], ...CATS.filter(c => have.has(c)).map(c => [c, c])];
+    $("#cats").replaceChildren(...list.map(([v, label]) =>
+      h("button", { type: "button", "data-c": v, "aria-pressed": String(cat === v) }, label)));
   }
 
   function renderTrending() {
-    const list = data.trending.filter(t => hit(t.title) || t.sources.some(s => hit(s.title)));
-    if (!list.length) return $("#trend").replaceChildren(empty(q ? "এই শব্দে কোনো আলোচিত বিষয় পাওয়া যায়নি।" : "এখনো কোনো বিষয় একাধিক সাইটে আসেনি। কিছুক্ষণ পর আবার দেখুন।"));
-    $("#trend").replaceChildren(...list.map((t, i) =>
-      h("article", { class: i === 0 && !q ? "topic lead" : "topic" },
-        h("h3", {}, t.title),
-        h("div", { class: "cover" }, strip(t), h("span", {}, h("b", {}, bn(t.count)), "টি সংবাদমাধ্যমে"), h("span", {}, ago(t.time))),
-        h("p", { class: "from" }, commas(t.sources.map(s => ext(s.url, s.name, s.title)))))));
+    const filtering = q || cat;
+    let list = data.trending.filter(t => (!cat || t.cat === cat) && (hit(t.title) || t.sources.some(s => hit(s.title))));
+    if (!filtering) list = list.slice(5);
+    $("#h-trend").textContent = filtering ? "আলোচিত" : "আরও আলোচিত";
+    $("#trend").replaceChildren(...(list.length ? list.map(t =>
+      h("article", { class: "topic" },
+        h("h3", {}, isNew(t.time) ? h("span", { class: "tag" }, "নতুন") : null, t.title),
+        cover(t), sources(t))) : [empty(filtering ? "এই শর্তে কোনো আলোচিত বিষয় পাওয়া যায়নি।" : "আর কোনো আলোচিত বিষয় নেই।")]));
   }
 
   function renderLatest() {
-    const list = data.latest.filter(i => hit(i.title) || hit(i.source)).slice(0, 30);
+    const list = data.latest.filter(i => (!cat || i.cat === cat) && (hit(i.title) || hit(i.source))).slice(0, 30);
     $("#latest").replaceChildren(...(list.length ? list.map(i =>
-      h("li", {}, ext(i.url, i.title), h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time))))) : [h("li", {}, empty("কিছু পাওয়া যায়নি।"))]));
+      h("li", {}, ext(i.url, i.title), h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time)))))
+      : [h("li", {}, empty("কিছু পাওয়া যায়নি।"))]));
   }
 
   function renderSites() {
-    const box = [];
-    for (const [type, label] of Object.entries(TYPES)) {
+    const rows = Object.entries(TYPES).map(([type, label]) => {
       const list = data.sites.filter(s => s.type === type && hit(s.name));
-      if (list.length) box.push(h("p", {}, h("b", {}, label), list.map(s => ext(s.url, s.name))));
-    }
-    $("#sites").replaceChildren(...box);
+      return list.length ? h("p", {}, h("b", {}, label), list.map(s => ext(s.url, s.name))) : null;
+    });
+    $("#sites").replaceChildren(...rows.filter(Boolean));
   }
 
   function render() {
     if (!data) return;
-    renderTrending(); renderLatest(); renderSites();
+    renderBrief(); renderCats(); renderTrending(); renderLatest(); renderSites();
     const st = data.stats;
     $("#stamp").textContent = "হালনাগাদ " + ago(data.updated) + (st ? ", " + bn(st.ok) + "/" + bn(st.total) + "টি সাইট" : "");
   }
@@ -78,7 +112,23 @@
     $("#stamp").textContent = "ডেটা লোড হয়নি";
   }
 
+  const markRead = e => {
+    const a = e.target.closest("a[data-u]");
+    if (!a) return;
+    read.add(a.dataset.u);
+    store.set("ks_read", [...read].slice(-500));
+    a.classList.add("seen");
+  };
+  document.addEventListener("click", markRead);
+  document.addEventListener("auxclick", markRead);
+  $("#cats").addEventListener("click", e => {
+    const b = e.target.closest("button[data-c]");
+    if (b) { cat = b.dataset.c; render(); }
+  });
   $("#q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+  const saveVisit = () => store.set("ks_last", Date.now());
+  addEventListener("pagehide", saveVisit);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveVisit(); });
   load();
   setInterval(load, 5 * 60 * 1000);
 })();

@@ -3,7 +3,7 @@
 ব্যবহার: python scripts/update.py [output.json]
 শুধু শিরোনাম + লিংক রাখা হয়, খবরের বডি বা ছবি নয়।"""
 import json, re, sys, html, urllib.request
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse, quote
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
@@ -13,14 +13,26 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 UA = "Mozilla/5.0 (compatible; KhoborSetuBot/1.0)"
 MAX_AGE = timedelta(hours=24)
-PER_SITE, TOP_TRENDING, TOP_LATEST = 20, 30, 150
+PER_SITE, TOP_TRENDING, TOP_LATEST, TIMEOUT = 20, 40, 200, 10
+PATHS = ("/feed", "/feed/", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/rss/feed", "/feeds/rss", "/atom.xml")
 STOP = set("এবং এর এই করে হয়েছে জন্য থেকে নিয়ে পর আর না কী কি হবে দিল দিয়ে সঙ্গে সাথে বিরুদ্ধে আজ ঘটনায় কোনো তার তাদের একটি এক দুই যাচ্ছে হচ্ছে করছে বলে বলেছেন জানিয়েছেন the and for with from after over".split())
 SUFFIX = ("গুলোর", "গুলো", "দের", "ের", "কে", "তে", "য়", "র", "ে")
+CATS = {
+    "খেলা": "ক্রিকেট ফুটবল টি-টুয়েন্টি টি-টোয়েন্টি ম্যাচ বিপিএল বিশ্বকাপ টেস্ট ওয়ানডে গোল মেসি রোনালদো শিরোপা টেনিস উইকেট ব্যাটার বোলার সিরিজ লিগ",
+    "রাজনীতি": "সরকার নির্বাচন বিএনপি আওয়ামী জামায়াত সংসদ মন্ত্রী উপদেষ্টা রাজনীতি ভোট এনসিপি মিছিল সমাবেশ রাষ্ট্রপতি প্রধানমন্ত্রী হরতাল অবরোধ",
+    "অর্থনীতি": "ডলার ব্যাংক বাজার দাম রপ্তানি আমদানি শেয়ার মূল্যস্ফীতি বাজেট বিনিয়োগ অর্থনীতি পুঁজিবাজার রিজার্ভ ঋণ শুল্ক জ্বালানি",
+    "বিনোদন": "সিনেমা নাটক অভিনেত্রী অভিনেতা শিল্পী চলচ্চিত্র ওটিটি কনসার্ট বিনোদন তারকা গায়ক",
+    "আন্তর্জাতিক": "যুক্তরাষ্ট্র ভারত চীন ইসরায়েল গাজা রাশিয়া ইউক্রেন ইরান পাকিস্তান ট্রাম্প জাতিসংঘ মিয়ানমার আন্তর্জাতিক নেপাল শ্রীলঙ্কা",
+    "প্রযুক্তি": "প্রযুক্তি এআই মোবাইল স্মার্টফোন ইন্টারনেট অ্যাপ ফেসবুক গুগল সাইবার ডিজিটাল অ্যাপল স্যামসাং",
+    "অপরাধ ও দুর্ঘটনা": "গ্রেপ্তার হত্যা নিহত আহত দুর্ঘটনা আগুন ধর্ষণ মামলা পুলিশ র‍্যাব লাশ ছুরিকাঘাত ডাকাত",
+}
+CATS = {k: v.split() for k, v in CATS.items()}
 
 
 def get(url, limit=3_000_000):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5"})
-    with urllib.request.urlopen(req, timeout=15) as r:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "bn,en;q=0.8",
+                                               "Accept": "application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
         return r.read(limit)
 
 
@@ -32,6 +44,31 @@ def discover(home):
             if m:
                 return urljoin(home, html.unescape(m.group(1)))
     return None
+
+
+def gnews_url(site_url):
+    p = urlparse(site_url)
+    q = quote(f"site:{p.netloc.removeprefix('www.')}{p.path.rstrip('/')} when:1d")
+    return f"https://news.google.com/rss/search?q={q}&hl=bn&gl=BD&ceid=BD:bn"
+
+
+def candidates(site):
+    """ক্রম: নিজের দেওয়া RSS → সাইটে খুঁজে পাওয়া RSS → সাধারণ পাথ → Google News (ব্যাকআপ)"""
+    if site.get("rss"):
+        yield site["rss"]
+    p = urlparse(site["url"])
+    reachable = True
+    try:
+        found = discover(site["url"])
+    except Exception:
+        found, reachable = None, False
+    if found:
+        yield found
+    if reachable:
+        for path in PATHS:
+            yield f"{p.scheme}://{p.netloc}{path}"
+    if site.get("gnews", True):
+        yield gnews_url(site["url"])
 
 
 def local(tag):
@@ -75,22 +112,38 @@ def parse_feed(raw):
 
 
 def fetch_site(site):
-    try:
-        feed = site.get("rss") or discover(site["url"])
-        if not feed:
-            return site, [], "RSS পাওয়া যায়নি"
-        items = parse_feed(get(feed))
-    except Exception as e:
-        return site, [], f"{type(e).__name__}: {e}"
+    items, used, err = [], None, "RSS পাওয়া যায়নি"
+    for url in candidates(site):
+        try:
+            items = parse_feed(get(url))
+        except Exception as e:
+            err = type(e).__name__
+            continue
+        if items:
+            used = url
+            break
+    if not items:
+        return site, [], err, False
+    gn = used.startswith("https://news.google.com/")
     now, res = datetime.now(timezone.utc), []
     for f in items:
         t = parse_time(f.get("time"))
         if t and (now - t > MAX_AGE or t - now > timedelta(hours=1)):
             continue
-        res.append({"source": site["name"], "type": site.get("type", "portal"), "title": f["title"],
+        title = re.sub(r"\s+-\s+[^-]{2,40}$", "", f["title"]) if gn else f["title"]
+        res.append({"source": site["name"], "type": site.get("type", "portal"), "title": title,
                     "url": f["link"], "time": t.isoformat() if t else None})
     res.sort(key=lambda x: x["time"] or "", reverse=True)
-    return site, res[:PER_SITE], None
+    return site, res[:PER_SITE], None, gn
+
+
+def categorize(text):
+    best, score = "সাধারণ", 0
+    for cat, words in CATS.items():
+        s = sum(text.count(w) for w in words)
+        if s > score:
+            best, score = cat, s
+    return best
 
 
 def tokens(title):
@@ -130,7 +183,8 @@ def trending(items):
             continue
         srcs = list(by_src.values())
         title = min((m["title"] for m in srcs), key=lambda t: (len(t) < 15, len(t)))
-        rows.append({"title": title, "count": len(srcs), "time": max((m["time"] or "" for m in srcs)) or None,
+        rows.append({"title": title, "count": len(srcs), "cat": categorize(" ".join(m["title"] for m in srcs)),
+                     "time": max((m["time"] or "" for m in srcs)) or None,
                      "sources": [{"name": m["source"], "type": m["type"], "url": m["url"], "title": m["title"]} for m in srcs]})
     rows.sort(key=lambda r: (r["count"], r["time"] or ""), reverse=True)
     return rows[:TOP_TRENDING]
@@ -141,24 +195,27 @@ def main():
     sites = json.loads((ROOT / "feeds.json").read_text("utf-8"))
     with ThreadPoolExecutor(12) as ex:
         results = list(ex.map(fetch_site, sites))
-    items, failed = [], []
-    for site, res, err in results:
+    items, failed, backup = [], [], []
+    for site, res, err, gn in results:
         items += res
         if err:
-            failed.append(site["name"])
+            failed.append({"name": site["name"], "why": err})
             print(f"✗ {site['name']}: {err}")
         else:
-            print(f"✓ {site['name']}: {len(res)}টি")
+            if gn:
+                backup.append(site["name"])
+            print(f"✓ {site['name']}: {len(res)}টি{' (Google News ব্যাকআপ)' if gn else ''}")
     if not items:
         sys.exit("কোনো সাইট থেকেই খবর আসেনি; পুরনো ডেটা রাখা হলো।")
-    latest = [{k: v for k, v in i.items() if k != "tk"} for i in sorted(items, key=lambda x: x["time"] or "", reverse=True)[:TOP_LATEST]]
+    latest = [{**{k: v for k, v in i.items() if k != "tk"}, "cat": categorize(i["title"])}
+              for i in sorted(items, key=lambda x: x["time"] or "", reverse=True)[:TOP_LATEST]]
     data = {"updated": datetime.now(timezone.utc).isoformat(),
             "sites": [{"name": s["name"], "url": s["url"], "type": s.get("type", "portal")} for s in sites],
             "trending": trending(items), "latest": latest,
-            "stats": {"ok": len(sites) - len(failed), "total": len(sites)}}
+            "stats": {"ok": len(sites) - len(failed), "total": len(sites), "failed": failed, "backup": backup}}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    print(f"সম্পন্ন: {len(data['trending'])}টি আলোচিত বিষয়, {len(latest)}টি সর্বশেষ")
+    print(f"সম্পন্ন: {len(data['trending'])}টি আলোচিত বিষয়, {len(latest)}টি সর্বশেষ, {len(sites) - len(failed)}/{len(sites)} সাইট চালু")
 
 
 if __name__ == "__main__":

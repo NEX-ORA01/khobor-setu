@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>সাইট যোগ করুন — খবরসেতু</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in"><a class="brand" href="./"><img src="logo.svg" alt="" width="44" height="44"><span><b>খবরসেতু</b><small>সাইট যোগ করার পাতা (শুধু মালিকের জন্য)</small></span></a></div></header>
+<main class="wrap admin">
+  <h2>নতুন সংবাদমাধ্যম যোগ করুন</h2>
+  <p>তথ্য দিলে নিচে একটা লাইন তৈরি হবে। সেটা কপি করে <code>feeds.json</code> ফাইলে বসাতে হবে।</p>
+
+  <label for="name">নাম</label>
+  <input id="name" placeholder="যেমন: দৈনিক আজাদী">
+  <label for="url">ওয়েবসাইটের লিংক</label>
+  <input id="url" type="url" placeholder="https://www.example.com">
+  <label for="rss">RSS লিংক <small>(না জানলে খালি রাখুন, নিজে খুঁজে নেবে)</small></label>
+  <input id="rss" type="url" placeholder="https://www.example.com/feed">
+  <label for="type">ধরন</label>
+  <select id="type">
+    <option value="paper">দৈনিক পত্রিকা</option>
+    <option value="portal">অনলাইন পোর্টাল</option>
+    <option value="tv">টিভি চ্যানেল</option>
+    <option value="intl">বিদেশি বাংলা সেবা</option>
+  </select>
+
+  <pre id="out">তথ্য দিলে এখানে লাইন আসবে</pre>
+  <button class="btn" id="copy" type="button">লাইনটি কপি করুন</button>
+  <a class="btn alt" id="edit" target="_blank" rel="noopener" href="https://github.com/NEX-ORA01/khobor-setu/edit/main/feeds.json">feeds.json খুলুন</a>
+
+  <h2 style="margin-top:34px">কীভাবে বসাবেন</h2>
+  <ol>
+    <li>"লাইনটি কপি করুন" চাপুন।</li>
+    <li>"feeds.json খুলুন" চেপে GitHub-এর এডিটরে যান।</li>
+    <li>একদম ওপরের <code>[</code> চিহ্নের ঠিক নিচের লাইনে ক্লিক করে পেস্ট করুন। কমা (,) সহই কপি হবে, কিছু বদলাবেন না।</li>
+    <li>ওপরে ডানে <b>Commit changes</b> চাপুন। পরের আপডেটেই সাইট চালু হয়ে যাবে। তাড়াতাড়ি চাইলে Actions ট্যাব থেকে Run workflow চাপুন।</li>
+  </ol>
+
+  <h2 style="margin-top:34px">কোন সাইট চলছে না</h2>
+  <p id="status">লোড হচ্ছে…</p>
+  <div id="bad"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const DATA_URL = "https://raw.githubusercontent.com/NEX-ORA01/khobor-setu/data/data.json";
+function line() {
+  const name = $("#name").value.trim(), url = $("#url").value.trim();
+  if (!name || !/^https?:\/\//.test(url)) return "";
+  return "  " + JSON.stringify({ name, url, rss: $("#rss").value.trim(), type: $("#type").value }) + ",";
+}
+function show() { $("#out").textContent = line() || "নাম আর ওয়েবসাইটের লিংক (https:// দিয়ে) দিন"; }
+["name", "url", "rss", "type"].forEach(id => $("#" + id).addEventListener("input", show));
+$("#copy").addEventListener("click", async () => {
+  const l = line(); if (!l) return show();
+  try { await navigator.clipboard.writeText(l); $("#copy").textContent = "কপি হয়েছে ✓"; }
+  catch { $("#out").focus(); }
+  setTimeout(() => $("#copy").textContent = "লাইনটি কপি করুন", 2000);
+});
+fetch(DATA_URL, { cache: "no-cache" }).then(r => r.json()).then(d => {
+  const s = d.stats || {};
+  $("#status").textContent = `${s.ok}/${s.total}টি সাইট থেকে খবর আসছে।` + (s.backup && s.backup.length ? ` তার মধ্যে ${s.backup.length}টি Google News ব্যাকআপে চলছে।` : "");
+  const box = $("#bad");
+  (s.failed || []).forEach(f => { const p = document.createElement("p"); p.className = "bad"; p.textContent = "✗ " + f.name + " (" + f.why + ")"; box.append(p); });
+}).catch(() => $("#status").textContent = "ডেটা লোড করা যায়নি।");
+show();
+</script>
+</body>
+</html>
