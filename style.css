@@ -167,3 +167,34 @@ body{font-size:16.5px;line-height:1.75}
   .brief .five li:first-child{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"pic pic" "num txt";align-items:start}
   .brief .five li:first-child .pic{aspect-ratio:16/9}
 }
+
+/* ===== v4: হিরো = বাঁয়ে ৫ খবর, ডানে স্বয়ংক্রিয় সর্বশেষ টিকার; ক্যাটাগরি বার হিরোর নিচে ===== */
+.brief-in{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding-top:30px;padding-bottom:30px}
+.brief-in>.hero-main{margin:0}
+.hero-head{margin-bottom:16px}
+.hero-head p{margin:4px 0 0}
+.hero-side{position:relative;min-width:0}
+.hero-side h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:800 22px var(--serif);color:#fff;height:34px}
+.pulse{width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.6);animation:pl 1.6s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 9px rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
+.ticker{position:absolute;left:0;right:0;top:46px;bottom:0;overflow:hidden;border-radius:14px;
+  -webkit-mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.hero-side .late{background:transparent;border:0;border-radius:0;overflow:visible;padding:8px 0}
+.hero-side .late li{background:rgba(255,255,255,.05);border:1px solid #243649;border-radius:12px;margin-bottom:10px;padding:12px 14px}
+.hero-side .late li:hover{background:rgba(255,255,255,.1);border-color:var(--gold)}
+.hero-side .late a{color:#fff;font-size:16px;line-height:1.55}
+.hero-side .late small{color:#9fb2c6}
+.hero-side .late small span:first-child{color:#4fd1a1}
+.late.run{animation:tick var(--d,90s) linear infinite}
+.ticker:hover .late.run,.ticker:focus-within .late.run{animation-play-state:paused}
+@keyframes tick{to{transform:translateY(-50%)}}
+@media (prefers-reduced-motion:reduce){.late.run{animation:none}.ticker{overflow-y:auto}}
+.grid{display:block}
+#trend{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#trend .topic{margin:0}
+.catbar{margin-top:0}
+@media(max-width:900px){
+  .brief-in{grid-template-columns:1fr}
+  .ticker{position:relative;top:auto;height:340px}
+  #trend{grid-template-columns:1fr}
+}

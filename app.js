@@ -99,6 +99,21 @@
     $("#latest").replaceChildren(...(list.length ? list.map(i =>
       h("li", {}, ext(i.url, i.title), h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time)))))
       : [h("li", {}, empty("কিছু পাওয়া যায়নি।"))]));
+    // টিকার: একটার পর একটা ওপরে উঠে হারিয়ে যাবে, শেষ হলে আবার নিচ থেকে ফিরে আসবে
+    const ol = $("#latest");
+    ol.classList.remove("run");
+    requestAnimationFrame(() => {
+      if (list.length > 3 && ol.scrollHeight > ol.parentElement.clientHeight) {
+        [...ol.children].forEach(li => {
+          const c = li.cloneNode(true);
+          c.setAttribute("aria-hidden", "true");
+          c.querySelectorAll("a").forEach(a => a.tabIndex = -1);
+          ol.append(c);
+        });
+        ol.style.setProperty("--d", list.length * 4 + "s");
+        ol.classList.add("run");
+      }
+    });
   }
 
   function chip(s) {

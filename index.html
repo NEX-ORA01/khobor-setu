@@ -18,28 +18,34 @@
       <img src="logo.svg" alt="" width="44" height="44">
       <span><b>খবরসেতু</b><small>দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</small></span>
     </a>
-    <nav class="nav" aria-label="মেনু"><a href="about.html">আমাদের সম্পর্কে</a><a href="contact.html">যোগাযোগ</a></nav>
     <div class="tools">
       <input id="q" type="search" placeholder="শিরোনামে খুঁজুন" aria-label="শিরোনামে খুঁজুন">
     </div>
   </div>
 </header>
 
+
+<section class="brief" aria-labelledby="h-brief">
+  <div class="wrap brief-in">
+    <div class="hero-main">
+      <div class="hero-head">
+        <h2 id="h-brief">আজকের পাঁচ খবর</h2>
+        <p>এক মিনিটে জেনে নিন, দেশ এখন কী নিয়ে কথা বলছে।</p>
+        <p id="fresh" class="fresh"></p>
+      </div>
+      <ol id="brief" class="five"></ol>
+    </div>
+    <aside class="hero-side" aria-labelledby="h-late">
+      <h2 id="h-late"><i class="pulse" aria-hidden="true"></i>সর্বশেষ</h2>
+      <div class="ticker"><ol id="latest" class="late"></ol></div>
+    </aside>
+  </div>
+</section>
 <div class="catbar"><div class="wrap catbar-in">
   <nav id="cats" class="cats" aria-label="বিষয়"></nav>
     <p class="live"><i class="dot" aria-hidden="true"></i><span id="stamp">লোড হচ্ছে…</span></p>
 </div></div>
 
-<section class="brief" aria-labelledby="h-brief">
-  <div class="wrap brief-in">
-    <div>
-      <h2 id="h-brief">আজকের পাঁচ খবর</h2>
-      <p>এক মিনিটে জেনে নিন, দেশ এখন কী নিয়ে কথা বলছে।</p>
-      <p id="fresh" class="fresh"></p>
-    </div>
-    <ol id="brief" class="five"></ol>
-  </div>
-</section>
 
 
 <main class="wrap grid">
@@ -48,10 +54,6 @@
     <p class="hint">প্রতিটি খাঁজ একটি সংবাদমাধ্যম। সবুজ মানে তারা এই বিষয়ে লিখেছে।</p>
     <div id="trend"></div>
   </section>
-  <aside aria-labelledby="h-late">
-    <h2 id="h-late">সর্বশেষ</h2>
-    <ol id="latest" class="late"></ol>
-  </aside>
 </main>
 
 <section class="wrap dir" aria-labelledby="h-sites">
