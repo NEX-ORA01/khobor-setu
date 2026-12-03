@@ -105,7 +105,9 @@
     const host = new URL(s.url).hostname;
     const a = h("a", { class: "chip", href: safe(s.url), target: "_blank", rel: "noopener noreferrer" });
     const img = h("img", { src: "https://www.google.com/s2/favicons?sz=64&domain=" + host, alt: "", width: "30", height: "30", loading: "lazy" });
-    img.addEventListener("error", () => img.replaceWith(h("i", {}, [...s.name][0])));
+    const fallback = () => img.replaceWith(h("i", {}, [...s.name][0]));
+    img.addEventListener("error", fallback);
+    img.addEventListener("load", () => { if (img.naturalWidth < 32) fallback(); });
     a.append(img, h("span", {}, s.name));
     return a;
   }

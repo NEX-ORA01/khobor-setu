@@ -100,7 +100,7 @@ pre{margin:14px 0 0;padding:14px;overflow-x:auto;background:var(--panel);border:
 
 /* ===== নতুন ডিজাইন ===== */
 body{font-size:16.5px;line-height:1.75}
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 12px rgba(15,29,46,.06)}
+.top{background:var(--panel);box-shadow:0 1px 12px rgba(15,29,46,.06)}
 .brand img{border-radius:12px;box-shadow:0 2px 8px rgba(10,138,92,.3)}
 .brand b{font-family:var(--serif);letter-spacing:-.5px}
 .nav{display:flex;gap:18px;font-size:15px;font-weight:500}
@@ -139,3 +139,31 @@ body{font-size:16.5px;line-height:1.75}
 .page h2{font:700 21px var(--serif);margin:28px 0 6px}
 .page p,.page li{color:var(--ink)}
 .page .upd{color:var(--muted);font-size:14px}
+
+/* ===== v3: হেডার স্ক্রল হলে লুকাবে, শুধু ক্যাটাগরি বার থাকবে; হিরো ২ কলাম ===== */
+#q{max-width:260px}
+.catbar{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--rule);box-shadow:0 4px 14px rgba(15,29,46,.07)}
+.catbar-in{display:flex;align-items:center;gap:16px}
+.catbar .cats{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:10px 0;gap:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catbar .cats::-webkit-scrollbar{display:none}
+.catbar .cats button{flex:none;white-space:nowrap}
+.catbar .live{flex:none;font-size:13px}
+@media(max-width:760px){.catbar .live{display:none}.catbar-in{padding:0 12px}}
+.brief-in{display:block;padding-top:34px;padding-bottom:38px}
+.brief-in>div{margin-bottom:22px}
+.brief h2{font-size:clamp(26px,5vw,34px);margin-bottom:6px}
+.brief .five{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.brief .five li{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"pic pic" "num txt";gap:12px;margin:0;padding:14px;align-content:start;border-radius:16px;transition:.2s}
+.brief .five li:hover{border-color:var(--gold);transform:translateY(-2px)}
+.brief .five li .pic{grid-area:pic;grid-column:auto;aspect-ratio:16/9;max-height:none;width:100%}
+.brief .five .num{grid-area:num}
+.brief .five .txt{grid-area:txt}
+.brief .five h3{font-size:clamp(18px,2.2vw,21px)}
+.brief .five li:first-child{grid-column:1/-1;grid-template-columns:40px minmax(0,1fr) minmax(0,42%);grid-template-areas:"num txt pic";gap:18px;padding:18px;align-items:center}
+.brief .five li:first-child h3{font-size:clamp(22px,3vw,30px)}
+.brief .five li:first-child .pic{aspect-ratio:4/3}
+@media(max-width:760px){
+  .brief .five{grid-template-columns:1fr}
+  .brief .five li:first-child{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"pic pic" "num txt";align-items:start}
+  .brief .five li:first-child .pic{aspect-ratio:16/9}
+}

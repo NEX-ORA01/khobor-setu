@@ -1,55 +1,404 @@
 [
-  {"name": "প্রথম আলো", "url": "https://www.prothomalo.com", "rss": "https://www.prothomalo.com/feed/", "type": "paper"},
-  {"name": "কালের কণ্ঠ", "url": "https://www.kalerkantho.com", "rss": "", "type": "paper"},
-  {"name": "যুগান্তর", "url": "https://www.jugantor.com", "rss": "", "type": "paper"},
-  {"name": "সমকাল", "url": "https://samakal.com", "rss": "", "type": "paper"},
-  {"name": "বাংলাদেশ প্রতিদিন", "url": "https://www.bd-pratidin.com", "rss": "", "type": "paper"},
-  {"name": "ইত্তেফাক", "url": "https://www.ittefaq.com.bd", "rss": "", "type": "paper"},
-  {"name": "মানবজমিন", "url": "https://mzamin.com", "rss": "", "type": "paper"},
-  {"name": "জনকণ্ঠ", "url": "https://www.dailyjanakantha.com", "rss": "", "type": "paper"},
-  {"name": "ইনকিলাব", "url": "https://www.dailyinqilab.com", "rss": "", "type": "paper"},
-  {"name": "নয়া দিগন্ত", "url": "https://www.dailynayadiganta.com", "rss": "", "type": "paper"},
-  {"name": "সংবাদ", "url": "https://sangbad.net.bd", "rss": "", "type": "paper"},
-  {"name": "বণিক বার্তা", "url": "https://bonikbarta.com", "rss": "", "type": "paper"},
-  {"name": "আজকের পত্রিকা", "url": "https://www.ajkerpatrika.com", "rss": "", "type": "paper"},
-  {"name": "মানবকণ্ঠ", "url": "https://www.manobkantho.com", "rss": "", "type": "paper"},
-  {"name": "প্রতিদিনের সংবাদ", "url": "https://pratidinersangbad.com", "rss": "", "type": "paper"},
-  {"name": "সময়ের আলো", "url": "https://www.shomoyeralo.com", "rss": "", "type": "paper"},
-  {"name": "দেশ রূপান্তর", "url": "https://www.deshrupantor.com", "rss": "", "type": "paper"},
-  {"name": "আমাদের সময়", "url": "https://www.dailyamadershomoy.com", "rss": "", "type": "paper"},
-  {"name": "আজকালের খবর", "url": "https://www.ajkalerkhobor.net", "rss": "", "type": "paper"},
-  {"name": "The Daily Star", "url": "https://www.thedailystar.net", "rss": "https://www.thedailystar.net/frontpage/rss.xml", "type": "paper"},
-  {"name": "Dhaka Tribune", "url": "https://www.dhakatribune.com", "rss": "", "type": "paper"},
-  {"name": "New Age", "url": "https://www.newagebd.net", "rss": "", "type": "paper"},
-  {"name": "The Business Standard", "url": "https://www.tbsnews.net", "rss": "", "type": "paper"},
-  {"name": "The Financial Express", "url": "https://thefinancialexpress.com.bd", "rss": "", "type": "paper"},
-  {"name": "The Independent", "url": "https://www.theindependentbd.com", "rss": "", "type": "paper"},
-  {"name": "Daily Sun", "url": "https://www.daily-sun.com", "rss": "", "type": "paper"},
-  {"name": "The Daily Observer", "url": "https://www.observerbd.com", "rss": "", "type": "paper"},
-  {"name": "বাসস (BSS)", "url": "https://www.bssnews.net", "rss": "", "type": "portal"},
-  {"name": "বিডিনিউজ২৪", "url": "https://bangla.bdnews24.com", "rss": "", "type": "portal"},
-  {"name": "বাংলানিউজ২৪", "url": "https://www.banglanews24.com", "rss": "", "type": "portal"},
-  {"name": "জাগোনিউজ২৪", "url": "https://www.jagonews24.com", "rss": "", "type": "portal"},
-  {"name": "ঢাকা পোস্ট", "url": "https://www.dhakapost.com", "rss": "", "type": "portal"},
-  {"name": "বাংলা ট্রিবিউন", "url": "https://www.banglatribune.com", "rss": "", "type": "portal"},
-  {"name": "রাইজিংবিডি", "url": "https://www.risingbd.com", "rss": "", "type": "portal"},
-  {"name": "কালবেলা", "url": "https://www.kalbela.com", "rss": "", "type": "portal"},
-  {"name": "বিডি২৪লাইভ", "url": "https://www.bd24live.com", "rss": "", "type": "portal"},
-  {"name": "ডেইলি বাংলাদেশ", "url": "https://www.daily-bangladesh.com", "rss": "", "type": "portal"},
-  {"name": "দৈনিক শিক্ষা", "url": "https://www.dainikshiksha.com", "rss": "", "type": "portal"},
-  {"name": "সময় টিভি", "url": "https://www.somoynews.tv", "rss": "", "type": "tv"},
-  {"name": "যমুনা টিভি", "url": "https://jamuna.tv", "rss": "", "type": "tv"},
-  {"name": "চ্যানেল আই", "url": "https://www.channelionline.com", "rss": "", "type": "tv"},
-  {"name": "ইন্ডিপেনডেন্ট টিভি", "url": "https://www.itvbd.com", "rss": "", "type": "tv"},
-  {"name": "একাত্তর টিভি", "url": "https://ekattor.tv", "rss": "", "type": "tv"},
-  {"name": "এনটিভি", "url": "https://www.ntvbd.com", "rss": "", "type": "tv"},
-  {"name": "আরটিভি", "url": "https://www.rtvonline.com", "rss": "", "type": "tv"},
-  {"name": "ডিবিসি নিউজ", "url": "https://dbcnews.tv", "rss": "", "type": "tv"},
-  {"name": "চ্যানেল ২৪", "url": "https://www.channel24bd.tv", "rss": "", "type": "tv"},
-  {"name": "নিউজ ২৪", "url": "https://www.news24bd.tv", "rss": "", "type": "tv"},
-  {"name": "মাছরাঙা টিভি", "url": "https://www.maasranga.tv", "rss": "", "type": "tv"},
-  {"name": "বৈশাখী টিভি", "url": "https://www.boishakhitv.com", "rss": "", "type": "tv"},
-  {"name": "বিবিসি বাংলা", "url": "https://www.bbc.com/bengali", "rss": "https://feeds.bbci.co.uk/bengali/rss.xml", "type": "intl"},
-  {"name": "ডয়চে ভেলে বাংলা", "url": "https://www.dw.com/bn", "rss": "https://rss.dw.com/xml/rss-bn-all", "type": "intl"},
-  {"name": "ভিওএ বাংলা", "url": "https://www.voabangla.com", "rss": "", "type": "intl"}
+ {
+  "name": "প্রথম আলো",
+  "url": "https://www.prothomalo.com",
+  "rss": "https://www.prothomalo.com/feed/",
+  "type": "paper"
+ },
+ {
+  "name": "কালের কণ্ঠ",
+  "url": "https://www.kalerkantho.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "যুগান্তর",
+  "url": "https://www.jugantor.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "সমকাল",
+  "url": "https://samakal.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "বাংলাদেশ প্রতিদিন",
+  "url": "https://www.bd-pratidin.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "ইত্তেফাক",
+  "url": "https://www.ittefaq.com.bd",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "মানবজমিন",
+  "url": "https://mzamin.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "জনকণ্ঠ",
+  "url": "https://www.dailyjanakantha.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "ইনকিলাব",
+  "url": "https://www.dailyinqilab.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "নয়া দিগন্ত",
+  "url": "https://www.dailynayadiganta.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "সংবাদ",
+  "url": "https://sangbad.net.bd",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "বণিক বার্তা",
+  "url": "https://bonikbarta.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "আজকের পত্রিকা",
+  "url": "https://www.ajkerpatrika.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "মানবকণ্ঠ",
+  "url": "https://www.manobkantho.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "প্রতিদিনের সংবাদ",
+  "url": "https://pratidinersangbad.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "সময়ের আলো",
+  "url": "https://www.shomoyeralo.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "দেশ রূপান্তর",
+  "url": "https://www.deshrupantor.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "আমাদের সময়",
+  "url": "https://www.dailyamadershomoy.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "আজকালের খবর",
+  "url": "https://www.ajkalerkhobor.net",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "The Daily Star",
+  "url": "https://www.thedailystar.net",
+  "rss": "https://www.thedailystar.net/frontpage/rss.xml",
+  "type": "paper"
+ },
+ {
+  "name": "Dhaka Tribune",
+  "url": "https://www.dhakatribune.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "New Age",
+  "url": "https://www.newagebd.net",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "The Business Standard",
+  "url": "https://www.tbsnews.net",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "The Financial Express",
+  "url": "https://thefinancialexpress.com.bd",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "The Independent",
+  "url": "https://www.theindependentbd.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "Daily Sun",
+  "url": "https://www.daily-sun.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "The Daily Observer",
+  "url": "https://www.observerbd.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "বাসস (BSS)",
+  "url": "https://www.bssnews.net",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "বিডিনিউজ২৪",
+  "url": "https://bangla.bdnews24.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "বাংলানিউজ২৪",
+  "url": "https://www.banglanews24.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "জাগোনিউজ২৪",
+  "url": "https://www.jagonews24.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "ঢাকা পোস্ট",
+  "url": "https://www.dhakapost.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "বাংলা ট্রিবিউন",
+  "url": "https://www.banglatribune.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "রাইজিংবিডি",
+  "url": "https://www.risingbd.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "কালবেলা",
+  "url": "https://www.kalbela.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "বিডি২৪লাইভ",
+  "url": "https://www.bd24live.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "ডেইলি বাংলাদেশ",
+  "url": "https://www.daily-bangladesh.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "দৈনিক শিক্ষা",
+  "url": "https://www.dainikshiksha.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "সময় টিভি",
+  "url": "https://www.somoynews.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "যমুনা টিভি",
+  "url": "https://jamuna.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "চ্যানেল আই",
+  "url": "https://www.channelionline.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "ইন্ডিপেনডেন্ট টিভি",
+  "url": "https://www.itvbd.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "একাত্তর টিভি",
+  "url": "https://ekattor.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "এনটিভি",
+  "url": "https://www.ntvbd.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "আরটিভি",
+  "url": "https://www.rtvonline.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "ডিবিসি নিউজ",
+  "url": "https://dbcnews.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "চ্যানেল ২৪",
+  "url": "https://www.channel24bd.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "নিউজ ২৪",
+  "url": "https://www.news24bd.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "মাছরাঙা টিভি",
+  "url": "https://www.maasranga.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "বৈশাখী টিভি",
+  "url": "https://www.boishakhitv.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "বিবিসি বাংলা",
+  "url": "https://www.bbc.com/bengali",
+  "rss": "https://feeds.bbci.co.uk/bengali/rss.xml",
+  "type": "intl"
+ },
+ {
+  "name": "ডয়চে ভেলে বাংলা",
+  "url": "https://www.dw.com/bn",
+  "rss": "https://rss.dw.com/xml/rss-bn-all",
+  "type": "intl"
+ },
+ {
+  "name": "ভিওএ বাংলা",
+  "url": "https://www.voabangla.com",
+  "rss": "",
+  "type": "intl"
+ },
+ {
+  "name": "এটিএন নিউজ",
+  "url": "https://www.atnnewstv.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "বাংলাভিশন",
+  "url": "https://www.banglavision.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "দেশ টিভি",
+  "url": "https://www.desh.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "দীপ্ত নিউজ",
+  "url": "https://www.deepto.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "নাগরিক টিভি",
+  "url": "https://www.nagorik.tv",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "চ্যানেল নাইন",
+  "url": "https://www.channelninebd.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "গাজী টিভি",
+  "url": "https://www.gazitv.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "একুশে টিভি",
+  "url": "https://www.ekushey-tv.com",
+  "rss": "",
+  "type": "tv"
+ },
+ {
+  "name": "ঢাকা প্রকাশ",
+  "url": "https://www.dhakaprokash.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "সারাবাংলা",
+  "url": "https://sarabangla.net",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "ঢাকা টাইমস",
+  "url": "https://www.dhakatimes24.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "বাংলা ইনসাইডার",
+  "url": "https://www.banglainsider.com",
+  "rss": "",
+  "type": "portal"
+ },
+ {
+  "name": "আমার দেশ",
+  "url": "https://www.amardeshonline.com",
+  "rss": "",
+  "type": "paper"
+ },
+ {
+  "name": "পরিবর্তন",
+  "url": "https://www.paribartan.com",
+  "rss": "",
+  "type": "portal"
+ }
 ]
