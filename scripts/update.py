@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 UA = "Mozilla/5.0 (compatible; KhoborSetuBot/1.0)"
 MAX_AGE = timedelta(hours=24)
-PER_SITE, TOP_TRENDING, TOP_LATEST, TIMEOUT = 20, 40, 200, 10
+PER_SITE, TOP_TRENDING, TOP_LATEST, TIMEOUT = 30, 40, 600, 10
 PATHS = ("/feed", "/feed/", "/rss", "/rss.xml", "/feed.xml", "/index.xml", "/rss/feed", "/feeds/rss", "/atom.xml")
 STOP = set("এবং এর এই করে হয়েছে জন্য থেকে নিয়ে পর আর না কী কি হবে দিল দিয়ে সঙ্গে সাথে বিরুদ্ধে আজ ঘটনায় কোনো তার তাদের একটি এক দুই যাচ্ছে হচ্ছে করছে বলে বলেছেন জানিয়েছেন the and for with from after over".split())
 SUFFIX = ("গুলোর", "গুলো", "দের", "ের", "কে", "তে", "য়", "র", "ে")
@@ -264,7 +264,7 @@ def main():
             if u:
                 row["img"] = {"url": u, "name": s["name"], "link": s["url"]}
                 break
-    latest = [{**{k: v for k, v in i.items() if k not in ("tk", "img")}, "cat": categorize(i["title"])}
+    latest = [{**{k: v for k, v in i.items() if k != "tk"}, "cat": categorize(i["title"])}
               for i in sorted(items, key=lambda x: x["time"] or "", reverse=True)[:TOP_LATEST]]
     data = {"updated": datetime.now(timezone.utc).isoformat(),
             "sites": [{"name": s["name"], "url": s["url"], "type": s.get("type", "portal")} for s in sites],

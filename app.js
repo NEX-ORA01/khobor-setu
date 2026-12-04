@@ -13,7 +13,8 @@
   };
   const read = new Set(store.get("ks_read", []));
   const prevVisit = store.get("ks_last", 0);
-  let data = null, q = "", cat = "";
+  let data = null, q = "", cat = "", cur = 0, hold = false;
+  const LIM0 = { trend: 6, news: 30 }, lim = { ...LIM0 };
 
   function h(tag, props = {}, ...kids) {
     const el = document.createElement(tag);
@@ -66,19 +67,34 @@
     return box;
   }
 
+  function go(i) {
+    const slides = [...$("#brief").children], n = slides.length;
+    if (!n) return;
+    cur = (i + n) % n;
+    $("#brief").style.transform = `translateX(-${cur * 100}%)`;
+    slides.forEach((el, k) => { el.inert = k !== cur; });
+    [...$("#dots").children].forEach((d, k) => d.setAttribute("aria-current", String(k === cur)));
+  }
+
   function renderBrief() {
     const top = data.trending.slice(0, 5);
-    $("#brief").replaceChildren(...(top.length ? top.map((t, i) =>
-      h("li", {}, h("span", { class: "num", "aria-hidden": "true" }, bn(i + 1)),
-        h("div", { class: "txt" }, h("h3", {}, t.title), cover(t), sources(t, 4)), pic(t)))
-      : [h("li", {}, empty("এখনো কোনো বিষয় একাধিক সাইটে আসেনি।"))]));
+    $("#brief").replaceChildren(...top.map((t, i) =>
+      h("article", { class: "slide", "aria-label": bn(i + 1) + " / " + bn(top.length) },
+        pic(t),
+        h("div", { class: "cap" },
+          h("div", { class: "kick" }, h("span", { class: "num", "aria-hidden": "true" }, bn(i + 1)),
+            t.cat && t.cat !== "সাধারণ" ? h("span", { class: "k" }, t.cat) : null),
+          h("h3", {}, t.title), cover(t), sources(t, 4)))));
+    $("#dots").replaceChildren(...top.map((_, i) =>
+      h("button", { type: "button", "data-i": i, "aria-label": "খবর " + bn(i + 1) }, bn(i + 1))));
+    $("#cov").hidden = !top.length;
+    go(Math.min(cur, top.length - 1));
     const n = data.trending.filter(t => isNew(t.time)).length;
     $("#fresh").textContent = prevVisit && n ? `শেষবার আসার পর নতুন ${bn(n)}টি বিষয়` : "";
   }
 
   function renderCats() {
-    const have = new Set([...data.trending, ...data.latest].map(x => x.cat));
-    const list = [["", "সব"], ...CATS.filter(c => have.has(c)).map(c => [c, c])];
+    const list = [["", "সব"], ...CATS.map(c => [c, c])];
     $("#cats").replaceChildren(...list.map(([v, label]) =>
       h("button", { type: "button", "data-c": v, "aria-pressed": String(cat === v) }, label)));
   }
@@ -87,6 +103,8 @@
     const filtering = q || cat;
     let list = data.trending.filter(t => (!cat || t.cat === cat) && (hit(t.title) || t.sources.some(s => hit(s.title))));
     if (!filtering) list = list.slice(5);
+    $("#more-trend").hidden = list.length <= lim.trend;
+    list = list.slice(0, lim.trend);
     $("#h-trend").textContent = filtering ? "আলোচিত" : "আরও আলোচিত";
     $("#trend").replaceChildren(...(list.length ? list.map(t =>
       h("article", { class: "topic" },
@@ -94,26 +112,27 @@
         cover(t), sources(t))) : [empty(filtering ? "এই শর্তে কোনো আলোচিত বিষয় পাওয়া যায়নি।" : "আর কোনো আলোচিত বিষয় নেই।")]));
   }
 
+  function card(i) {
+    const href = safe(i.url);
+    let thumb = null;
+    if (i.img && /^https:\/\//.test(i.img)) {
+      const img = h("img", { src: i.img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+      thumb = h("a", { class: "th", href, "data-u": i.url, target: "_blank", rel: "noopener noreferrer", tabindex: "-1", "aria-hidden": "true" }, img);
+      img.addEventListener("error", () => thumb.remove());
+    }
+    return h("article", { class: "nc" + (thumb ? "" : " nt"), style: "--c:" + (TILE[i.cat] || "#4A5B70") },
+      thumb,
+      h("div", { class: "nb" },
+        i.cat && i.cat !== "সাধারণ" ? h("span", { class: "k" }, i.cat) : null,
+        h("h3", {}, isNew(i.time) ? h("span", { class: "tag" }, "নতুন") : null, ext(i.url, i.title)),
+        h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time)))));
+  }
+
   function renderLatest() {
-    const list = data.latest.filter(i => (!cat || i.cat === cat) && (hit(i.title) || hit(i.source))).slice(0, 30);
-    $("#latest").replaceChildren(...(list.length ? list.map(i =>
-      h("li", {}, ext(i.url, i.title), h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time)))))
-      : [h("li", {}, empty("কিছু পাওয়া যায়নি।"))]));
-    // টিকার: একটার পর একটা ওপরে উঠে হারিয়ে যাবে, শেষ হলে আবার নিচ থেকে ফিরে আসবে
-    const ol = $("#latest");
-    ol.classList.remove("run");
-    requestAnimationFrame(() => {
-      if (list.length > 3 && ol.scrollHeight > ol.parentElement.clientHeight) {
-        [...ol.children].forEach(li => {
-          const c = li.cloneNode(true);
-          c.setAttribute("aria-hidden", "true");
-          c.querySelectorAll("a").forEach(a => a.tabIndex = -1);
-          ol.append(c);
-        });
-        ol.style.setProperty("--d", list.length * 4 + "s");
-        ol.classList.add("run");
-      }
-    });
+    const list = data.latest.filter(i => (!cat || i.cat === cat) && (hit(i.title) || hit(i.source)));
+    $("#h-news").textContent = cat || "সর্বশেষ খবর";
+    $("#news").replaceChildren(...(list.length ? list.slice(0, lim.news).map(card) : [empty("কিছু পাওয়া যায়নি।")]));
+    $("#more-news").hidden = list.length <= lim.news;
   }
 
   function chip(s) {
@@ -165,9 +184,22 @@
   document.addEventListener("auxclick", markRead);
   $("#cats").addEventListener("click", e => {
     const b = e.target.closest("button[data-c]");
-    if (b) { cat = b.dataset.c; render(); }
+    if (b) { cat = b.dataset.c; Object.assign(lim, LIM0); render(); }
   });
-  $("#q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+  $("#more-news").addEventListener("click", () => { lim.news += 30; renderLatest(); });
+  $("#more-trend").addEventListener("click", () => { lim.trend += 10; renderTrending(); });
+  $("#prev").addEventListener("click", () => go(cur - 1));
+  $("#next").addEventListener("click", () => go(cur + 1));
+  $("#dots").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) go(+b.dataset.i); });
+  const cov = $("#cov");
+  ["mouseenter", "focusin"].forEach(ev => cov.addEventListener(ev, () => { hold = true; }));
+  ["mouseleave", "focusout"].forEach(ev => cov.addEventListener(ev, () => { hold = false; }));
+  let tx = 0;
+  cov.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+  cov.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 45) go(cur + (d < 0 ? 1 : -1)); });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    setInterval(() => { if (!hold && !document.hidden) go(cur + 1); }, 7000);
+  $("#q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); Object.assign(lim, LIM0); render(); });
   const saveVisit = () => store.set("ks_last", Date.now());
   addEventListener("pagehide", saveVisit);
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveVisit(); });

@@ -198,3 +198,63 @@ body{font-size:16.5px;line-height:1.75}
   .ticker{position:relative;top:auto;height:340px}
   #trend{grid-template-columns:1fr}
 }
+
+/* ===== v5: কভার-স্টাইল হিরো স্লাইডার + কলামে খবর ===== */
+.wrap{max-width:1180px}
+.foot-in,.copy{max-width:1180px}
+.foot-in{grid-template-columns:1.6fr 1fr 1fr 1.2fr}
+@media(max-width:900px){.foot-in{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot-in{grid-template-columns:1fr}}
+.copy a{color:var(--gold)}
+.brief-in,.hero-side{display:none}
+.brief{padding:30px 0 34px}
+.hero-head{margin-bottom:16px}
+.cov{position:relative;overflow:hidden;border-radius:18px;border:1px solid #243649;background:#0E1B29;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.track{display:flex;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){.track{transition:none}}
+.slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,60%) minmax(0,40%);min-height:400px}
+.slide .pic{aspect-ratio:auto;height:100%;min-height:400px;border-radius:0}
+.slide .pic.ph{font-size:34px;align-items:center;justify-content:center;text-align:center}
+.slide .pic small{font-size:13px;padding:22px 14px 8px}
+.cap{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:28px 36px 56px 30px;color:#EAF0F6}
+.kick{display:flex;align-items:center;gap:10px}
+.k{display:inline-block;padding:1px 10px;border-radius:999px;background:rgba(242,177,52,.16);color:var(--gold);font:700 13px/1.7 var(--font)}
+.cap h3{margin:0;font:800 clamp(22px,2.6vw,32px)/1.45 var(--serif);color:#fff}
+.cap .cover{color:#A9BACB}.cap .cover b{color:#fff}
+.cap .strip i{background:#2A3B4F}.cap .strip i.on{background:#3FCB94}
+.cap .from a{color:#8CC8FF}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:rgba(6,12,18,.62);color:#fff;font:400 30px/1 var(--font);cursor:pointer;backdrop-filter:blur(4px);z-index:3}
+.arr:hover{background:var(--gold);color:#0F1D2E}
+.arr.prev{left:12px}.arr.next{right:12px}
+.dots{position:absolute;right:30px;bottom:16px;display:flex;gap:8px;z-index:3}
+.dots button{width:30px;height:30px;border-radius:50%;border:1px solid #3a4f66;background:rgba(6,12,18,.55);color:#cfdbe8;font:700 13px var(--font);cursor:pointer;padding:0}
+.dots button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:#0F1D2E}
+@media(max-width:820px){
+  .slide{grid-template-columns:1fr;min-height:0}
+  .slide .pic{min-height:0;aspect-ratio:16/9;height:auto}
+  .cap{padding:18px 18px 56px}
+  .arr{top:calc((100vw - 40px)*.28);width:38px;height:38px;font-size:26px}
+  .dots{left:18px;right:auto}
+}
+/* কলামে খবর */
+.grid>section+section{margin-top:44px}
+.ncs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+@media(max-width:980px){.ncs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ncs{grid-template-columns:1fr}}
+.nc{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+.nc:hover{transform:translateY(-3px);border-color:var(--green);box-shadow:0 10px 22px rgba(15,29,46,.12)}
+.nc.nt{border-top:4px solid var(--c)}
+.th{display:block;aspect-ratio:16/9;background:#1B2A3C}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.nb{padding:12px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nb .k{align-self:flex-start;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:12px}
+@media(prefers-color-scheme:dark){.nb .k{color:#fff;background:var(--c)}}
+.nb h3{margin:0;font:700 18px/1.55 var(--font)}
+.nb h3 a{text-decoration:none}.nb h3 a:hover{text-decoration:underline}
+.nb small{margin-top:auto;display:flex;gap:10px;font-size:13px;color:var(--muted)}
+.nb small span:first-child{color:var(--green);font-weight:700}
+.mc{text-align:center;margin:22px 0 0}
+.more{font:700 16px var(--font);padding:10px 26px;border:1px solid var(--green);border-radius:999px;background:var(--panel);color:var(--green);cursor:pointer}
+.more:hover{background:var(--green);color:#fff}
+.more[hidden],.mc:has(.more[hidden]){display:none}
+.catbar .cats{padding:12px 0}

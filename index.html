@@ -6,6 +6,10 @@
 <title>খবরসেতু — আজকের পাঁচ খবর, এক মিনিটে</title>
 <meta name="description" content="দেশের পত্রিকা ও টিভি চ্যানেলে আজ কোন খবর সবচেয়ে বেশি আলোচিত, এক মিনিটে জেনে নিন। আসল খবর পড়তে সংবাদমাধ্যমের নিজের লিংকে যান।">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="খবরসেতু">
+<meta property="og:title" content="খবরসেতু — আজকের পাঁচ খবর, এক মিনিটে">
+<meta property="og:url" content="https://khoborersetu.xyz/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700;800&family=Noto+Serif+Bengali:wght@600;800&display=swap" rel="stylesheet">
@@ -26,33 +30,37 @@
 
 
 <section class="brief" aria-labelledby="h-brief">
-  <div class="wrap brief-in">
-    <div class="hero-main">
-      <div class="hero-head">
-        <h2 id="h-brief">আজকের পাঁচ খবর</h2>
-        <p>এক মিনিটে জেনে নিন, দেশ এখন কী নিয়ে কথা বলছে।</p>
-        <p id="fresh" class="fresh"></p>
-      </div>
-      <ol id="brief" class="five"></ol>
+  <div class="wrap">
+    <div class="hero-head">
+      <h2 id="h-brief">আজকের পাঁচ খবর</h2>
+      <p>এক মিনিটে জেনে নিন, দেশ এখন কী নিয়ে কথা বলছে।</p>
+      <p id="fresh" class="fresh"></p>
     </div>
-    <aside class="hero-side" aria-labelledby="h-late">
-      <h2 id="h-late"><i class="pulse" aria-hidden="true"></i>সর্বশেষ</h2>
-      <div class="ticker"><ol id="latest" class="late"></ol></div>
-    </aside>
+    <div class="cov" id="cov" role="region" aria-roledescription="carousel" aria-label="আজকের পাঁচ খবর">
+      <div class="track" id="brief"></div>
+      <button class="arr prev" id="prev" type="button" aria-label="আগের খবর">&#8249;</button>
+      <button class="arr next" id="next" type="button" aria-label="পরের খবর">&#8250;</button>
+      <div class="dots" id="dots"></div>
+    </div>
   </div>
 </section>
 <div class="catbar"><div class="wrap catbar-in">
   <nav id="cats" class="cats" aria-label="বিষয়"></nav>
-    <p class="live"><i class="dot" aria-hidden="true"></i><span id="stamp">লোড হচ্ছে…</span></p>
+  <p class="live"><i class="dot" aria-hidden="true"></i><span id="stamp">লোড হচ্ছে…</span></p>
 </div></div>
 
-
-
 <main class="wrap grid">
+  <section aria-labelledby="h-news">
+    <h2 id="h-news">সর্বশেষ খবর</h2>
+    <p class="hint">শিরোনামে ক্লিক করলে আসল সংবাদমাধ্যমের সাইটে যাবেন।</p>
+    <div id="news" class="ncs"></div>
+    <p class="mc"><button id="more-news" class="more" type="button">আরও খবর দেখুন</button></p>
+  </section>
   <section aria-labelledby="h-trend">
     <h2 id="h-trend">আরও আলোচিত</h2>
     <p class="hint">প্রতিটি খাঁজ একটি সংবাদমাধ্যম। সবুজ মানে তারা এই বিষয়ে লিখেছে।</p>
     <div id="trend"></div>
+    <p class="mc"><button id="more-trend" class="more" type="button">আরও আলোচিত বিষয় দেখুন</button></p>
   </section>
 </main>
 
@@ -67,8 +75,9 @@
     <div><h4>খবরসেতু</h4><p>পাঠকের সময় বাঁচানোই আমাদের কাজ। ৫০+ পত্রিকা, পোর্টাল ও টিভি চ্যানেল ঘুরে না এসে এক পাতায় জানুন দেশ আজ কী নিয়ে কথা বলছে।</p><p>আমরা খবর প্রকাশ করি না; শুধু শিরোনাম ও আসল সাইটের লিংক দেখাই। পুরো খবর ও ছবির স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।</p></div>
     <div><h4>তথ্য</h4><a href="about.html">আমাদের সম্পর্কে</a><a href="contact.html">যোগাযোগ</a><a href="privacy.html">গোপনীয়তা নীতি</a><a href="terms.html">শর্তাবলী ও দাবিত্যাগ</a></div>
     <div><h4>দ্রুত লিংক</h4><a href="./">প্রথম পাতা</a><a href="./#h-sites">সব সংবাদমাধ্যম</a></div>
+    <div><h4>যোগাযোগ</h4><a href="mailto:hellokhoborersetu@gmail.com">hellokhoborersetu@gmail.com</a><a href="https://facebook.com/khoborersetu.xyz/" target="_blank" rel="noopener noreferrer">ফেসবুক পেজ</a></div>
   </div>
-  <div class="copy">© <span id="yr">2026</span> খবরসেতু। সর্বস্বত্ব সংরক্ষিত।</div>
+  <div class="copy">© <span id="yr">2026</span> খবরসেতু। সর্বস্বত্ব সংরক্ষিত। · ডেভেলপার: <a href="https://facebook.com/crisripon07" target="_blank" rel="noopener noreferrer">নজরুল ইসলাম রিপন</a></div>
 </footer>
 <script>document.getElementById("yr").textContent=new Date().getFullYear().toLocaleString("bn-BD",{useGrouping:false})</script>
 <script src="app.js" defer></script>
