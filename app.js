@@ -112,26 +112,35 @@
         cover(t), sources(t))) : [empty(filtering ? "এই শর্তে কোনো আলোচিত বিষয় পাওয়া যায়নি।" : "আর কোনো আলোচিত বিষয় নেই।")]));
   }
 
+  const okImg = i => i.img && /^https:\/\//.test(i.img);
+  const meta = i => h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time)));
+  const kind = i => i.cat && i.cat !== "সাধারণ" ? h("span", { class: "k", style: "--c:" + (TILE[i.cat] || "#4A5B70") }, i.cat) : null;
+
   function card(i) {
-    const href = safe(i.url);
-    let thumb = null;
-    if (i.img && /^https:\/\//.test(i.img)) {
-      const img = h("img", { src: i.img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
-      thumb = h("a", { class: "th", href, "data-u": i.url, target: "_blank", rel: "noopener noreferrer", tabindex: "-1", "aria-hidden": "true" }, img);
-      img.addEventListener("error", () => thumb.remove());
-    }
-    return h("article", { class: "nc" + (thumb ? "" : " nt"), style: "--c:" + (TILE[i.cat] || "#4A5B70") },
-      thumb,
-      h("div", { class: "nb" },
-        i.cat && i.cat !== "সাধারণ" ? h("span", { class: "k" }, i.cat) : null,
-        h("h3", {}, isNew(i.time) ? h("span", { class: "tag" }, "নতুন") : null, ext(i.url, i.title)),
-        h("small", {}, h("span", {}, i.source), h("span", {}, ago(i.time)))));
+    const img = h("img", { src: i.img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    const thumb = h("a", { class: "th", href: safe(i.url), "data-u": i.url, target: "_blank", rel: "noopener noreferrer", tabindex: "-1", "aria-hidden": "true" }, img);
+    const box = h("article", { class: "nc" }, thumb,
+      h("div", { class: "nb" }, kind(i),
+        h("h3", {}, isNew(i.time) ? h("span", { class: "tag" }, "নতুন") : null, ext(i.url, i.title)), meta(i)));
+    img.addEventListener("error", () => thumb.remove());
+    return box;
   }
+  // ছবি ছাড়া খবর: ২-৩টা শিরোনাম এক কার্ডে
+  const group = items => h("article", { class: "nc nl" }, items.map(i =>
+    h("div", { class: "nr" }, kind(i), h("h3", {}, isNew(i.time) ? h("span", { class: "tag" }, "নতুন") : null, ext(i.url, i.title)), meta(i))));
 
   function renderLatest() {
     const list = data.latest.filter(i => (!cat || i.cat === cat) && (hit(i.title) || hit(i.source)));
     $("#h-news").textContent = cat || "সর্বশেষ খবর";
-    $("#news").replaceChildren(...(list.length ? list.slice(0, lim.news).map(card) : [empty("কিছু পাওয়া যায়নি।")]));
+    const shown = list.slice(0, lim.news), out = [];
+    let buf = [];
+    for (const i of shown) {
+      if (okImg(i)) { out.push(card(i)); continue; }
+      buf.push(i);
+      if (buf.length === 3) { out.push(group(buf)); buf = []; }
+    }
+    if (buf.length) out.push(group(buf));
+    $("#news").replaceChildren(...(out.length ? out : [empty("কিছু পাওয়া যায়নি।")]));
     $("#more-news").hidden = list.length <= lim.news;
   }
 

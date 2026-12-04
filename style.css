@@ -258,3 +258,51 @@ body{font-size:16.5px;line-height:1.75}
 .more:hover{background:var(--green);color:#fff}
 .more[hidden],.mc:has(.more[hidden]){display:none}
 .catbar .cats{padding:12px 0}
+
+/* ===== v6: ছবির মাপ আটকানো (যত বড় ছবিই আসুক, বক্স একই থাকবে) ===== */
+.slide{height:360px;min-height:0}
+.slide .pic{position:relative;overflow:hidden;height:100%;min-height:0}
+.slide .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap{overflow:hidden;padding:22px 34px 54px 28px}
+.cap h3{font-size:clamp(20px,2.3vw,28px);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.th{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;flex:none}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th.ph{display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;color:#fff;font:800 20px/1.3 var(--font)}
+.nb h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nc.nt{border-top:1px solid var(--rule)}
+@media(max-width:820px){
+  .slide{height:auto}
+  .slide .pic{height:auto;aspect-ratio:16/9}
+  .cap{overflow:visible;padding:16px 18px 54px}
+  .cap h3{-webkit-line-clamp:5}
+}
+
+/* ===== v6: ছবির মাপ আটকানো, ছোট হিরো, ছবিহীন খবর গ্রুপ কার্ডে ===== */
+.th{position:relative;overflow:hidden;aspect-ratio:16/9}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide{min-height:0}
+.slide .pic{position:relative;min-height:300px;height:100%;overflow:hidden}
+.slide .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap{padding:20px 30px 52px 26px;gap:8px;overflow:hidden}
+.cap h3{font-size:clamp(20px,2.2vw,27px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.slide{height:320px}
+@media(max-width:820px){.slide{height:auto}.slide .pic{min-height:0;height:auto;aspect-ratio:16/9}}
+.nc.nl{padding:6px 0}
+.nr{padding:10px 16px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--rule)}
+.nr:first-child{border-top:0}
+.nr h3{margin:0;font:700 17px/1.5 var(--font)}
+.nr h3 a{text-decoration:none}.nr h3 a:hover{text-decoration:underline}
+.nr small{display:flex;gap:10px;font-size:13px;color:var(--muted)}
+.nr small span:first-child{color:var(--green);font-weight:700}
+.nr .k,.nb .k{align-self:flex-start;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:12px}
+@media(prefers-color-scheme:dark){.nr .k{color:#fff;background:var(--c)}}
+
+/* ===== v7: মেসনরি কলাম — কার্ডের নিচে ফাঁকা জায়গা থাকবে না, প্রতিটি কার্ড নিজের মাপে ===== */
+.ncs{display:block;column-count:3;column-gap:18px}
+@media(max-width:980px){.ncs{column-count:2}}
+@media(max-width:600px){.ncs{column-count:1}}
+.ncs .nc{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin:0 0 18px;display:block}
+.ncs .nc .nb{display:block}
+.ncs .nb>*+*{margin-top:6px}
+.ncs .nb small{margin-top:8px}
+.ncs .empty{column-span:all}
