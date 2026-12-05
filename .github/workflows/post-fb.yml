@@ -1,0 +1,61 @@
+name: post-facebook
+on:
+  # ব্যাকআপ: GitHub cron দেরি/skip করতে পারে। ঠিক ৩০ মিনিটের জন্য cron-job.org থেকে workflow_dispatch ট্রিগার করুন
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "টেস্ট: শুধু কার্ড বানাবে, ফেসবুকে পোস্ট করবে না"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: post-facebook
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install font and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core libraqm0
+          pip install pillow
+      - name: Restore posted list
+        run: |
+          git fetch origin social || true
+          git show origin/social:posted.json > posted.json 2>/dev/null || true
+      - name: Make card and post
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          USE_PHOTO: ${{ vars.USE_PHOTO }}
+        run: |
+          if [ "${{ inputs.dry }}" = "true" ]; then python scripts/post_fb.py --dry; else python scripts/post_fb.py; fi
+      - name: Upload card (dry run)
+        if: ${{ inputs.dry }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cards
+          path: cards/
+      - name: Save posted list
+        if: ${{ !inputs.dry }}
+        run: |
+          [ -f posted.json ] || exit 0
+          cp posted.json /tmp/posted.json
+          git config user.name "khobor-setu-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan social-tmp
+          git rm -rf . > /dev/null
+          cp /tmp/posted.json posted.json
+          git add posted.json
+          git commit -m "posted $(date -u +%FT%TZ)"
+          git push --force origin HEAD:social
