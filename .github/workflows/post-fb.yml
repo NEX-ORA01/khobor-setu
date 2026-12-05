@@ -31,7 +31,7 @@ jobs:
       - name: Restore posted list
         run: |
           git fetch origin social || true
-          git show origin/social:posted.json > posted.json 2>/dev/null || true
+          git show origin/social:posted.json > /tmp/posted_restore.json 2>/dev/null && cp /tmp/posted_restore.json posted.json || echo "social ব্রাঞ্চ এখনো নেই, নতুন তালিকা দিয়ে শুরু"
       - name: Make card and post
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
