@@ -268,6 +268,17 @@ def post_photo(page_id, token, png, caption):
         sys.exit(f"Facebook ত্রুটি {e.code}: {e.read().decode('utf-8', 'ignore')}")
 
 
+def page_token_from(page_id, token):
+    """User Token দিলে তা থেকে পেজের নিজের টোকেন বের করে নেয়; Page Token দিলে সেটাই থাকে"""
+    try:
+        url = f"{GRAPH}/{page_id}?" + urllib.parse.urlencode({"fields": "access_token", "access_token": token})
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.loads(r.read()).get("access_token") or token
+    except Exception as e:
+        print("পেজ টোকেন আলাদা করা যায়নি, দেওয়া টোকেনই ব্যবহার হচ্ছে:", e)
+        return token
+
+
 def post_comment(post_id, token, text):
     data = urllib.parse.urlencode({"message": text, "access_token": token}).encode()
     try:
@@ -313,6 +324,7 @@ def main():
     if not token or not page_id:
         sys.exit("FB_PAGE_ID বা FB_PAGE_TOKEN সেট করা নেই। রিপো → Settings → Secrets and variables → Actions-এ দুটো যোগ করুন "
                  "(অথবা টেস্টের জন্য Run workflow-এ 'dry' টিক দিন)।")
+    token = page_token_from(page_id, token)
     res = post_photo(page_id, token, png, caption)
     print("পোস্ট হয়েছে:", res)
     pid = res.get("post_id") or res.get("id")
