@@ -282,7 +282,12 @@ def main():
     src = os.environ.get("DATA_FILE")
     raw = Path(src).read_bytes() if src else urllib.request.urlopen(DATA_URL, timeout=30).read()
     data = json.loads(raw)
-    state = json.loads(STATE.read_text("utf-8")) if STATE.exists() else {"posted": []}
+    try:  # ফাইল না থাকলে, খালি বা নষ্ট হলে নতুন তালিকা দিয়ে শুরু
+        state = json.loads(STATE.read_text("utf-8"))
+        if not isinstance(state.get("posted"), list):
+            raise ValueError
+    except Exception:
+        state = {"posted": []}
     key, item = pick(data, set(state["posted"]))
     if not item:
         print("পোস্ট করার মতো নতুন খবর নেই।")
@@ -304,8 +309,11 @@ def main():
     cat = (item.get("cat") or "খবর").replace(" ", "_").replace("ও", "ও")
     caption = (f"{item['title']}\n\n📰 সোর্স: {names}\n🌐 আরও খবর পড়তে প্রথম কমেন্টের লিংকে ক্লিক করুন 👇\n\n"
                f"#খবরের_সেতু #{cat}")
-    token = os.environ["FB_PAGE_TOKEN"]
-    res = post_photo(os.environ["FB_PAGE_ID"], token, png, caption)
+    token, page_id = os.environ.get("FB_PAGE_TOKEN"), os.environ.get("FB_PAGE_ID")
+    if not token or not page_id:
+        sys.exit("FB_PAGE_ID বা FB_PAGE_TOKEN সেট করা নেই। রিপো → Settings → Secrets and variables → Actions-এ দুটো যোগ করুন "
+                 "(অথবা টেস্টের জন্য Run workflow-এ 'dry' টিক দিন)।")
+    res = post_photo(page_id, token, png, caption)
     print("পোস্ট হয়েছে:", res)
     pid = res.get("post_id") or res.get("id")
     if pid:
