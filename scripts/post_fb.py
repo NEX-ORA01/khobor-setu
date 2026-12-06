@@ -1,62 +1,29 @@
 #!/usr/bin/env python3
-"""খবরসেতু: আলোচিত খবর থেকে ফটো কার্ড বানিয়ে ফেসবুক পেজে পোস্ট করে।
+"""খবরের সেতু: আলোচিত খবর থেকে ফটো কার্ড বানিয়ে ফেসবুক পেজে পোস্ট করে।
 ব্যবহার:
   python scripts/post_fb.py --dry     # শুধু কার্ড বানাবে (cards/ ফোল্ডারে), পোস্ট করবে না
   python scripts/post_fb.py           # কার্ড বানিয়ে পেজে পোস্ট করবে
 দরকারি Secrets: FB_PAGE_ID, FB_PAGE_TOKEN
-কার্ডে অন্য সাইটের ছবি ব্যবহার করা হয় না (কপিরাইট ঝুঁকি এড়াতে); শুধু শিরোনাম + লোগো।"""
+কার্ডের ডিজাইন scripts/photocard.py-তে, ফন্ট fonts/Kalpurush.ttf।
+খবরে ছবি না পেলে কার্ডে ব্র্যান্ডের নিজস্ব ছবি বসে।"""
 import io, json, os, sys, uuid, hashlib, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import photocard
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_URL = os.environ.get("DATA_URL", "https://raw.githubusercontent.com/NEX-ORA01/khobor-setu/data/data.json")
 SITE_URL = os.environ.get("SITE_URL") or "https://khoborersetu.xyz/"
-SITE = SITE_URL.replace("https://", "").replace("http://", "").rstrip("/")
-BRAND = "খবরের সেতু"  # কার্ডে ব্র্যান্ডের নাম; বদলাতে চাইলে এখানে
-LOGO = ROOT / "assets" / "logo.png"
-USE_PHOTO = os.environ.get("USE_PHOTO", "1") != "0"  # 0 দিলে শুধু লেখার কার্ড
+USE_PHOTO = os.environ.get("USE_PHOTO", "1") != "0"  # 0 দিলে সব কার্ডে ব্র্যান্ডের নিজস্ব ছবি
 STATE = ROOT / "posted.json"
 OUT = ROOT / "cards"
 GRAPH = "https://graph.facebook.com/v21.0"
-W = H = 1080
 BD = timezone(timedelta(hours=6))
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 MONTHS = "জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর".split()
-BG, TEAL, GOLD, WHITE, SOFT = "#0B3B39", "#0F4C4A", "#E8A317", "#F6F8F7", "#B9D3CF"
-CAT_COLOR = {"রাজনীতি": "#C0392B", "অর্থনীতি": "#2E86AB", "খেলা": "#27AE60", "বিনোদন": "#8E44AD",
-             "আন্তর্জাতিক": "#D35400", "প্রযুক্তি": "#16A085", "অপরাধ ও দুর্ঘটনা": "#7F8C8D", "সাধারণ": "#E8A317"}
-FONT_DIRS = ["/usr/share/fonts/truetype/noto", "/usr/share/fonts/opentype/noto", "/usr/share/fonts/truetype/lohit-bengali",
-             "/usr/share/fonts/truetype/freefont", "/usr/share/fonts"]
-FONT_NAMES = ["NotoSansBengali-Bold.ttf", "NotoSerifBengali-Bold.ttf", "NotoSansBengali[wdth,wght].ttf", "NotoSansBengali-Regular.ttf", "FreeSans.ttf"]
-
-
-def find_font():
-    if os.environ.get("BN_FONT"):
-        return os.environ["BN_FONT"]
-    for pat in ["NotoSansBengali-Bold.ttf", "NotoSansBengali*.ttf", "NotoSerifBengali-Bold.ttf", "NotoSerifBengali*.ttf", "FreeSans.ttf"]:
-        for d in FONT_DIRS:
-            for f in sorted(Path(d).rglob(pat)):
-                return str(f)
-    try:  # শেষ ভরসা: fontconfig
-        import subprocess
-        out = subprocess.run(["fc-match", "-f", "%{file}", "sans-serif:lang=bn:bold"], capture_output=True, text=True).stdout.strip()
-        if out:
-            return out
-    except Exception:
-        pass
-    sys.exit("বাংলা ফন্ট পাওয়া যায়নি (fonts-noto-core ইনস্টল করুন)")
-
-
-FONT = find_font()
-def F(size):
-    f = ImageFont.truetype(FONT, size, layout_engine=ImageFont.Layout.RAQM)
-    try:
-        f.set_variation_by_name("Bold")
-    except Exception:
-        pass
-    return f
 
 
 def bn_date(dt):
@@ -64,93 +31,8 @@ def bn_date(dt):
     return f"{str(d.day).translate(BN_DIGITS)} {MONTHS[d.month - 1]} {str(d.year).translate(BN_DIGITS)}"
 
 
-def wrap(draw, text, font, width):
-    lines, cur = [], ""
-    for w in text.split():
-        t = (cur + " " + w).strip()
-        if draw.textlength(t, font=font) <= width:
-            cur = t
-        else:
-            if cur:
-                lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    return lines
-
-
-def fit_headline(draw, title, width, max_h):
-    for size in range(78, 40, -4):
-        f = F(size)
-        lines = wrap(draw, title, f, width)
-        lh = int(size * 1.45)
-        if len(lines) * lh <= max_h:
-            return f, lines, lh
-    f = F(40)
-    lh = 58
-    lines = wrap(draw, title, f, width)[: max_h // lh]
-    lines[-1] = lines[-1].rstrip(" ,।") + "…"
-    return f, lines, lh
-
-
-def logo_img(size):
-    """আপনার আপলোড করা লোগো (assets/logo.png) নেভি গোল ব্যাকগ্রাউন্ডে"""
-    s = 4
-    big = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
-    ImageDraw.Draw(big).ellipse((0, 0, size * s - 1, size * s - 1), fill="#050B2A")
-    mark = Image.open(LOGO).convert("RGBA")
-    w = int(size * s * 0.62)
-    mark = mark.resize((w, int(mark.height * w / mark.width)), Image.LANCZOS)
-    big.alpha_composite(mark, ((size * s - mark.width) // 2, (size * s - mark.height) // 2 + int(size * s * 0.03)))
-    return big.resize((size, size), Image.LANCZOS)
-
-
-def make_card(item, path):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    for y in range(H):  # হালকা গ্রেডিয়েন্ট
-        k = y / H
-        d.line((0, y, W, y), fill=(int(11 + 6 * k), int(59 - 12 * k), int(57 - 12 * k)))
-    d.rectangle((0, 0, 16, H), fill=GOLD)
-    pad = 70
-    # ওপরে: লোগো + নাম
-    img.paste(logo_img(110), (pad, 56), logo_img(110))
-    d.text((pad + 135, 66), BRAND, font=F(62), fill=WHITE)
-    d.text((pad + 137, 138), "সব খবর, এক সেতুতে", font=F(26), fill=SOFT)
-    # টাইপ (ক্যাটাগরি)
-    cat = item.get("cat") or "সাধারণ"
-    cf = F(38)
-    tw = int(d.textlength(cat, font=cf))
-    cx = pad
-    cy = 250
-    d.rounded_rectangle((cx, cy, cx + tw + 60, cy + 70), 35, fill=CAT_COLOR.get(cat, GOLD))
-    d.text((cx + 30, cy + 8), cat, font=cf, fill=WHITE)
-    # শিরোনাম
-    f, lines, lh = fit_headline(d, item["title"], W - 2 * pad, 560)
-    y = 370 + max(0, (560 - len(lines) * lh) // 2)
-    for ln in lines:
-        d.text((pad, y), ln, font=f, fill=WHITE)
-        y += lh
-    # নিচে: তারিখ + সোর্স
-    d.line((pad, 905, W - pad, 905), fill=GOLD, width=3)
-    names = [s["name"] for s in item["sources"]]
-    src = ", ".join(names[:2]) + (f" +{str(len(names) - 2).translate(BN_DIGITS)}" if len(names) > 2 else "")
-    t = datetime.fromisoformat(item["time"]) if item.get("time") else datetime.now(timezone.utc)
-    d.text((pad, 930), f"তারিখ: {bn_date(t)}", font=F(36), fill=WHITE)
-    sf = F(34)
-    stext = f"সোর্স: {src}"
-    while d.textlength(stext, font=sf) > W - 2 * pad and len(stext) > 12:
-        stext = stext[:-2]
-    d.text((pad, 990), stext, font=sf, fill=GOLD)
-    d.text((W - pad - d.textlength(SITE, font=F(30)), 1000), SITE, font=F(30), fill=SOFT)
-    img.save(path, "PNG", optimize=True)
-
-
-INK, MUTED, CREAM, LINE = "#1A1A1A", "#6B6455", "#F4EEDF", "#D6CDB6"
-
-
 def fetch_photo(url):
-    """সোর্স সাইট থেকে ছবি নামায়; ব্যর্থ হলে None (তখন লেখার কার্ড হবে)"""
+    """সোর্স সাইট থেকে ছবি নামায়; ব্যর্থ হলে None (তখন ব্র্যান্ডের ছবি বসবে)"""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (KhoborerSetuBot)", "Referer": url})
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -160,69 +42,6 @@ def fetch_photo(url):
     except Exception as e:
         print("ছবি নামানো যায়নি:", e)
         return None
-
-
-def cover(im, w, h, focus_y=0.4):
-    r = max(w / im.width, h / im.height)
-    im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1), Image.LANCZOS)
-    x = (im.width - w) // 2
-    y = int((im.height - h) * focus_y)
-    return im.crop((x, y, x + w, y + h))
-
-
-def make_photo_card(item, photo, path):
-    img = Image.new("RGB", (W, H), CREAM)
-    d = ImageDraw.Draw(img)
-    m = 44
-    ph_w, ph_h = W - 2 * m, 540
-    pic = cover(photo, ph_w, ph_h)
-    mask = Image.new("L", (ph_w, ph_h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, ph_w - 1, ph_h - 1), 26, fill=255)
-    img.paste(pic, (m, m), mask)
-    # ওপরে বামে: লোগো + নাম (সাদা পিল)
-    bf = F(38)
-    bw = int(d.textlength(BRAND, font=bf))
-    d.rounded_rectangle((m + 20, m + 20, m + 20 + 84 + bw + 36, m + 20 + 84), 42, fill="white")
-    lg = logo_img(68)
-    img.paste(lg, (m + 20 + 8, m + 20 + 8), lg)
-    d.text((m + 20 + 92, m + 20 + 14), BRAND, font=bf, fill=INK)
-    # ওপরে ডানে: টাইপ (ক্যাটাগরি)
-    cat = item.get("cat") or "সাধারণ"
-    accent = CAT_COLOR.get(cat, "#C0392B")
-    if accent == GOLD:
-        accent = "#C0392B"
-    cf = F(34)
-    cw = int(d.textlength(cat, font=cf))
-    x2 = m + ph_w - 20
-    d.rounded_rectangle((x2 - cw - 52, m + 20, x2, m + 20 + 64), 32, fill=accent)
-    d.text((x2 - cw - 26, m + 20 + 8), cat, font=cf, fill="white")
-    # শিরোনাম (প্রথম ২ শব্দ রঙিন)
-    f, lines, lh = fit_headline(d, item["title"], W - 2 * m - 20, 270)
-    y = 625 + max(0, (270 - len(lines) * lh) // 2)
-    sp = d.textlength(" ", font=f)
-    n = 0
-    for ln in lines:
-        x = m + 10
-        for w in ln.split():
-            d.text((x, y), w, font=f, fill=accent if n < 2 else INK)
-            x += d.textlength(w, font=f) + sp
-            n += 1
-        y += lh
-    # নিচে: তারিখ + সোর্স
-    d.line((m, 925, W - m, 925), fill=LINE, width=3)
-    t = datetime.fromisoformat(item["time"]) if item.get("time") else datetime.now(timezone.utc)
-    ff = F(32)
-    dtxt = f"তারিখ: {bn_date(t)}"
-    d.text((m + 10, 950), dtxt, font=ff, fill=INK)
-    names = [x["name"] for x in item["sources"]]
-    stext = f"সোর্স: {names[0]}" + (f" +{str(len(names) - 1).translate(BN_DIGITS)}" if len(names) > 1 else "")
-    room = W - 2 * m - 20 - d.textlength(dtxt, font=ff) - 30
-    while d.textlength(stext, font=ff) > room and len(stext) > 10:
-        stext = stext[:-2]
-    d.text((W - m - 10 - d.textlength(stext, font=ff), 950), stext, font=ff, fill=accent)
-    sf = F(26)
-    d.text(((W - d.textlength(SITE, font=sf)) / 2, 1003), SITE, font=sf, fill=MUTED)
-    img.save(path, "PNG", optimize=True)
 
 
 def photo_of(item):
@@ -308,11 +127,13 @@ def main():
     photo = fetch_photo(photo_of(item)) if (USE_PHOTO and photo_of(item)) else None
     if photo:
         i = item["img"]
-        if isinstance(i, dict) and i.get("name"):  # ছবির সোর্সকেই প্রথমে দেখাই
+        if isinstance(i, dict) and i.get("name"):  # ছবি যে সাইটের, সেই সোর্সকেই প্রথমে দেখাই
             item["sources"].sort(key=lambda x: x["name"] != i["name"])
-        make_photo_card(item, photo, png)
-    else:
-        make_card(item, png)
+    names = [x["name"] for x in item["sources"]]
+    src = names[0] + (f" +{str(len(names) - 1).translate(BN_DIGITS)}" if len(names) > 1 else "")
+    t = datetime.fromisoformat(item["time"]) if item.get("time") else datetime.now(timezone.utc)
+    # ছবি না পেলে photocard নিজেই ব্র্যান্ডের ছবি বসায়
+    photocard.make_card(photo, item.get("cat") or "সাধারণ", item["title"], src, bn_date(t), str(png))
     print("কার্ড তৈরি:", png)
     if dry:
         return
