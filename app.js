@@ -193,7 +193,12 @@
   document.addEventListener("auxclick", markRead);
   $("#cats").addEventListener("click", e => {
     const b = e.target.closest("button[data-c]");
-    if (b) { cat = b.dataset.c; Object.assign(lim, LIM0); render(); }
+    if (b) {
+      cat = b.dataset.c; Object.assign(lim, LIM0); render();
+      // ক্যাটাগরি বাছলে সরাসরি খবরের তালিকায় নিয়ে যাওয়া (পাতার নিচে থাকলেও)
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("#h-news").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
   });
   $("#more-news").addEventListener("click", () => { lim.news += 30; renderLatest(); });
   $("#more-trend").addEventListener("click", () => { lim.trend += 10; renderTrending(); });

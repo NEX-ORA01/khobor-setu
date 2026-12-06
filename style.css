@@ -306,3 +306,33 @@ body{font-size:16.5px;line-height:1.75}
 .ncs .nb>*+*{margin-top:6px}
 .ncs .nb small{margin-top:8px}
 .ncs .empty{column-span:all}
+
+/* ক্যাটাগরিতে স্ক্রল করলে স্টিকি বারের নিচে যেন শিরোনাম ঢাকা না পড়ে */
+#h-news{scroll-margin-top:84px}
+html{scroll-behavior:auto}
+/* মেনু: ছোট স্ক্রিনে ভাঙবে না */
+.nav{flex-wrap:wrap;gap:6px 18px}
+.nav a[aria-current="page"]{color:var(--green);font-weight:700}
+/* তথ্য-পাতার লেখা */
+.page .lead{font-size:18px;line-height:1.9;color:var(--ink)}
+.page p,.page li{line-height:1.95}
+.page h3{font:700 18px var(--serif);margin:20px 0 4px}
+.page .toc{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 20px;margin:18px 0 8px}
+.page .toc b{display:block;margin-bottom:4px}
+.page .toc ol{margin:0;padding-left:22px}
+.page .toc a{text-decoration:none}.page .toc a:hover{text-decoration:underline}
+.page .note{background:var(--panel);border-left:4px solid var(--green);border-radius:8px;padding:12px 16px;margin:16px 0}
+.page .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.page .facts div{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;text-align:center}
+.page .facts b{display:block;font-size:26px;color:var(--green)}
+.page details{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 16px;margin:10px 0}
+.page summary{cursor:pointer;font-weight:700}
+.page details p{margin:8px 0 2px}
+.page h2[id]{scroll-margin-top:16px}
+/* হোমপেজের ব্যাখ্যা-অংশ */
+.about-home{padding-top:44px;max-width:900px}
+.about-home h2{font:800 24px var(--serif);margin:0 0 8px}
+.about-home h3{font:700 18px var(--serif);margin:22px 0 4px}
+.about-home p,.about-home li{line-height:1.95}
+.about-home details{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 16px;margin:10px 0}
+.about-home summary{cursor:pointer;font-weight:700}
