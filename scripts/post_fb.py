@@ -156,8 +156,11 @@ def main():
         return
     names = ", ".join(x["name"] for x in item["sources"][:3])
     cat = (item.get("cat") or "খবর").replace(" ", "_").replace("ও", "ও")
-    caption = (f"{item['title']}\n\n📰 সোর্স: {names}\n🌐 আরও খবর পড়তে প্রথম কমেন্টের লিংকে ক্লিক করুন 👇\n\n"
-               f"#খবরের_সেতু #{cat}")
+    caption = (f"{item['title']}\n\n"
+               f"সোর্স: {names}\n"
+               f"বিস্তারিত প্রথম কমেন্টে\n\n"
+               f"#khoborersetu   #{cat}")
+    src_url = (item["sources"][0].get("url") or "").strip()  # ছবি/শিরোনাম যে মাধ্যমের, তার আসল খবরের লিংক
     token, page_id = os.environ.get("FB_PAGE_TOKEN"), os.environ.get("FB_PAGE_ID")
     if not token or not page_id:
         sys.exit("FB_PAGE_ID বা FB_PAGE_TOKEN সেট করা নেই। রিপো → Settings → Secrets and variables → Actions-এ দুটো যোগ করুন "
@@ -166,8 +169,10 @@ def main():
     res = post_photo(page_id, token, png, caption)
     print("পোস্ট হয়েছে:", res)
     pid = res.get("post_id") or res.get("id")
+    comment = (f"এক মিনিটে জেনে নিন, দেশ এখন কী নিয়ে কথা বলছে: {SITE_URL}\n\n"
+               f"{item['title']}\n{src_url or SITE_URL}")
     if pid:
-        print("কমেন্ট:", post_comment(pid, token, f"📲 সব সর্বশেষ খবর এক জায়গায়: {SITE_URL}"))
+        print("কমেন্ট:", post_comment(pid, token, comment))
     state["posted"] = (state["posted"] + [key])[-500:]
     state["last"] = datetime.now(timezone.utc).isoformat()
     STATE.write_text(json.dumps(state, ensure_ascii=False), "utf-8")
