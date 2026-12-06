@@ -1,12 +1,16 @@
 name: post-facebook
 on:
-  # ব্যাকআপ: GitHub cron দেরি/skip করতে পারে। ঠিক ৩০ মিনিটের জন্য cron-job.org থেকে workflow_dispatch ট্রিগার করুন
+  # ব্যাকআপ: GitHub cron দেরি/skip করে। মূল ট্রিগার cron-job.org (README দেখুন)। UTC ০১:০০–১৭:৫৯ = বাংলাদেশ সকাল ৭টা–রাত ১১:৫৯
   schedule:
-    - cron: "12,42 * * * *"
+    - cron: "5,35 1-17 * * *"
   workflow_dispatch:
     inputs:
       dry:
         description: "টেস্ট: শুধু কার্ড বানাবে, ফেসবুকে পোস্ট করবে না"
+        type: boolean
+        default: false
+      force:
+        description: "রাত ১২–সকাল ৭ বা ২৫ মিনিটের নিয়ম উপেক্ষা করে জোর করে পোস্ট"
         type: boolean
         default: false
 permissions:
@@ -19,21 +23,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Quiet-hours gate (Bangladesh time)
+        run: |
+          H=$(TZ=Asia/Dhaka date +%-H)
+          echo "এখন বাংলাদেশে ঘণ্টা: $H"
+          if [ "${{ inputs.force }}" != "true" ] && [ "${{ inputs.dry }}" != "true" ] && [ "$H" -lt 7 ]; then
+            echo "রাত ১২টা–সকাল ৭টা: পোস্ট বন্ধ। বাকি ধাপ বাদ।"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v4
+        if: env.SKIP != '1'
       - uses: actions/setup-python@v5
+        if: env.SKIP != '1'
         with:
           python-version: "3.12"
       - name: Install font and Pillow
+        if: env.SKIP != '1'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-core libraqm0
           pip install pillow
       - name: Restore posted list
+        if: env.SKIP != '1'
         run: |
           git fetch origin social || true
           git show origin/social:posted.json > /tmp/posted_restore.json 2>/dev/null && cp /tmp/posted_restore.json posted.json || echo "social ব্রাঞ্চ এখনো নেই, নতুন তালিকা দিয়ে শুরু"
       - name: Make card and post
+        if: env.SKIP != '1'
         env:
+          FORCE: ${{ inputs.force && '1' || '0' }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           SITE_URL: ${{ vars.SITE_URL }}
@@ -47,7 +65,7 @@ jobs:
           name: cards
           path: cards/
       - name: Save posted list
-        if: ${{ !inputs.dry }}
+        if: ${{ !inputs.dry && env.SKIP != '1' }}
         run: |
           [ -f posted.json ] || exit 0
           cp posted.json /tmp/posted.json
