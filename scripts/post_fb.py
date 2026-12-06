@@ -19,6 +19,11 @@ DATA_URL = os.environ.get("DATA_URL", "https://raw.githubusercontent.com/NEX-ORA
 SITE_URL = os.environ.get("SITE_URL") or "https://khoborersetu.xyz/"
 USE_PHOTO = os.environ.get("USE_PHOTO", "1") != "0"  # 0 দিলে সব কার্ডে ব্র্যান্ডের নিজস্ব ছবি
 STATE = ROOT / "posted.json"
+# বাংলাদেশ সময়ে রাত ১২টা থেকে সকাল ৭টা পর্যন্ত পোস্ট বন্ধ (QUIET_START/QUIET_END দিয়ে বদলানো যায়)
+QUIET_START = int(os.environ.get("QUIET_START", "0"))
+QUIET_END = int(os.environ.get("QUIET_END", "7"))
+MIN_GAP = timedelta(minutes=int(os.environ.get("MIN_GAP_MIN", "25")))  # দু'বার ট্রিগার হলেও ডবল পোস্ট ঠেকায়
+FORCE = os.environ.get("FORCE") == "1"
 OUT = ROOT / "cards"
 GRAPH = "https://graph.facebook.com/v21.0"
 BD = timezone(timedelta(hours=6))
@@ -118,6 +123,18 @@ def main():
             raise ValueError
     except Exception:
         state = {"posted": []}
+    if not dry and not FORCE:
+        now_bd = datetime.now(BD)
+        if QUIET_START <= now_bd.hour < QUIET_END:
+            print(f"এখন বাংলাদেশ সময় {now_bd:%H:%M}: রাত {QUIET_START}টা–সকাল {QUIET_END}টা পোস্ট বন্ধ, তাই কিছু করা হলো না।")
+            return
+        try:
+            last = datetime.fromisoformat(state.get("last", ""))
+            if datetime.now(timezone.utc) - last < MIN_GAP:
+                print("শেষ পোস্টের পর ২৫ মিনিট হয়নি, এবার বাদ।")
+                return
+        except ValueError:
+            pass
     key, item = pick(data, set(state["posted"]))
     if not item:
         print("পোস্ট করার মতো নতুন খবর নেই।")
@@ -152,6 +169,7 @@ def main():
     if pid:
         print("কমেন্ট:", post_comment(pid, token, f"📲 সব সর্বশেষ খবর এক জায়গায়: {SITE_URL}"))
     state["posted"] = (state["posted"] + [key])[-500:]
+    state["last"] = datetime.now(timezone.utc).isoformat()
     STATE.write_text(json.dumps(state, ensure_ascii=False), "utf-8")
 
 
