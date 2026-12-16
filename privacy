@@ -23,6 +23,9 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js',new Date());
 gtag('config','G-XXXXXXXXXX');
 </script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1871124688865013"
+     crossorigin="anonymous"></script>
 </head><body>
 <header class="top"><div class="wrap top-in"><a class="brand" href="./"><img src="logo.svg" alt="" width="44" height="44"><span><b>খবরসেতু</b><small>দেশ আজ যা নিয়ে কথা বলছে, এক পাতায়</small></span></a>
 <nav class="nav" aria-label="মেনু"><a href="./">হোম</a><a href="about.html">আমাদের সম্পর্কে</a><a href="contact.html">যোগাযোগ</a><a href="privacy.html" aria-current="page">গোপনীয়তা</a><a href="terms.html">শর্তাবলী</a></nav></div></header>

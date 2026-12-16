@@ -1,1 +1,1 @@
-# অ্যাডসেন্স অনুমোদনের পর এখানে আপনার লাইন বসবে: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-1871124688865013, DIRECT, f08c47fec0942fa0
