@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: prerender-home
+  group: site-generated-files
   cancel-in-progress: false
 jobs:
   prerender:
@@ -28,8 +28,10 @@ jobs:
       - name: Commit if changed
         run: |
           git add -A -- '*.html' sitemap.xml
+          git add -A bishleshon 2>/dev/null || true
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "khobor-setu-bot"
           git config user.email "bot@users.noreply.github.com"
           git commit -m "prerender pages $(date -u +%F)"
+          git pull --rebase origin main
           git push
