@@ -9,6 +9,9 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import analysis  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://khoborersetu.xyz"
@@ -160,13 +163,21 @@ def topic_page(slug, data, date_bn, tail, footer):
 
 
 def write_sitemap(day):
-    urls = [("/", "hourly", "1.0")] + [(f"/{k}", "daily", "0.8") for k in TOPICS] + \
-           [(f"/{p}", "yearly", "0.4") for p in ("about", "contact", "privacy", "terms")]
+    """day=None হলে আগের sitemap-এর lastmod রেখে দেয়।"""
+    sm = ROOT / "sitemap.xml"
+    old = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", sm.read_text("utf-8"))) if sm.exists() else {}
+    posts = analysis.list_posts()
+    urls = [("/", "hourly", "1.0", day)] + [(f"/{k}", "daily", "0.8", day) for k in TOPICS]
+    if posts:
+        urls.append(("/bishleshon", "daily", "0.8", posts[0]["date"]))
+        urls += [(f"/bishleshon/{p['slug']}", "monthly", "0.7", p["date"]) for p in posts]
+    urls += [(f"/{p}", "yearly", "0.4", None) for p in ("about", "contact", "privacy", "terms")]
     x = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    for u, cf, pr in urls:
-        lm = f"<lastmod>{day}</lastmod>" if u in ("/",) or u[1:] in TOPICS else ""
-        x += f"  <url><loc>{SITE}{u}</loc>{lm}<changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
-    (ROOT / "sitemap.xml").write_text(x + "</urlset>\n", "utf-8")
+    for u, cf, pr, lm in urls:
+        lm = lm or old.get(SITE + u)
+        tag = f"<lastmod>{lm}</lastmod>" if lm else ""
+        x += f"  <url><loc>{SITE}{u}</loc>{tag}<changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
+    sm.write_text(x + "</urlset>\n", "utf-8")
 
 
 def main():
@@ -180,6 +191,7 @@ def main():
     tail, footer = head_tail(), footer_html()
     for slug in TOPICS:
         (ROOT / f"{slug}.html").write_text(topic_page(slug, data, date_bn, tail, footer), "utf-8")
+    analysis.build_all()
     write_sitemap(dt.strftime("%Y-%m-%d"))
     print("হালনাগাদ শেষ:", date_bn, "—", len(TOPICS), "টি বিষয়ের পাতা")
 
