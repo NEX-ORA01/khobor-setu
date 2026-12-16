@@ -1,0 +1,35 @@
+name: prerender-home
+# দিনে একবার প্রথম পাতায় আজকের পাঁচ খবর HTML-এ লিখে দেয় (গুগল যেন পড়তে পারে)।
+# দিনে একটাই কমিট, তাই Cloudflare-এর ফ্রি বিল্ড লিমিট নিরাপদ।
+on:
+  schedule:
+    - cron: "40 3 * * *"   # বাংলাদেশ সময় সকাল ৯:৪০
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prerender-home
+  cancel-in-progress: false
+jobs:
+  prerender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get latest data from the data branch
+        run: |
+          git fetch origin data --depth=1
+          git show origin/data:data.json > /tmp/data.json
+      - name: Write top five into index.html
+        run: python scripts/prerender.py /tmp/data.json
+      - name: Commit if changed
+        run: |
+          if git diff --quiet index.html; then echo "no change"; exit 0; fi
+          git config user.name "khobor-setu-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "prerender top five $(date -u +%F)"
+          git push
