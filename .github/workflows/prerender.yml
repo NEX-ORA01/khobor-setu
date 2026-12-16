@@ -1,5 +1,5 @@
 name: prerender-home
-# দিনে একবার প্রথম পাতায় আজকের পাঁচ খবর HTML-এ লিখে দেয় (গুগল যেন পড়তে পারে)।
+# দিনে একবার প্রথম পাতার পাঁচ খবর, বিষয়ভিত্তিক পাতা ও sitemap নতুন করে বানায়।
 # দিনে একটাই কমিট, তাই Cloudflare-এর ফ্রি বিল্ড লিমিট নিরাপদ।
 on:
   schedule:
@@ -23,13 +23,13 @@ jobs:
         run: |
           git fetch origin data --depth=1
           git show origin/data:data.json > /tmp/data.json
-      - name: Write top five into index.html
+      - name: Build home snapshot, topic pages and sitemap
         run: python scripts/prerender.py /tmp/data.json
       - name: Commit if changed
         run: |
-          if git diff --quiet index.html; then echo "no change"; exit 0; fi
+          git add -A -- '*.html' sitemap.xml
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "khobor-setu-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add index.html
-          git commit -m "prerender top five $(date -u +%F)"
+          git commit -m "prerender pages $(date -u +%F)"
           git push
