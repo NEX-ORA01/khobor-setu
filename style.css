@@ -336,3 +336,12 @@ html{scroll-behavior:auto}
 .about-home p,.about-home li{line-height:1.95}
 .about-home details{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 16px;margin:10px 0}
 .about-home summary{cursor:pointer;font-weight:700}
+
+/* গুগলের জন্য স্ট্যাটিক স্ন্যাপশট; JS লোড হলে app.js এটি সরিয়ে দেয় */
+.snap{margin-top:18px}
+.snap-d{font-size:13px;color:var(--gold)!important;font-weight:700}
+.snap ol{margin:0;padding:0 0 0 22px;display:grid;gap:14px}
+.snap h3{font-size:18px;line-height:1.5;margin:0 0 4px;color:#fff}
+.snap p{font-size:14px;margin:0}
+.snap-k{font-size:12px;font-weight:700;color:#3FCB94;margin-left:8px;font-family:var(--font)}
+.snap a{color:#8CC8FF}

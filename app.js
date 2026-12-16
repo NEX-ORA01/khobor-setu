@@ -78,6 +78,7 @@
 
   function renderBrief() {
     const top = data.trending.slice(0, 5);
+    if (top.length) document.getElementById("snap")?.remove();
     $("#brief").replaceChildren(...top.map((t, i) =>
       h("article", { class: "slide", "aria-label": bn(i + 1) + " / " + bn(top.length) },
         pic(t),
