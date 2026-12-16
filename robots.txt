@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /add.html
+
+Sitemap: https://khoborersetu.xyz/sitemap.xml
