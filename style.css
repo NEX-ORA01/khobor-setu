@@ -345,3 +345,23 @@ html{scroll-behavior:auto}
 .snap p{font-size:14px;margin:0}
 .snap-k{font-size:12px;font-weight:700;color:#3FCB94;margin-left:8px;font-family:var(--font)}
 .snap a{color:#8CC8FF}
+
+/* বিষয়ভিত্তিক পাতা */
+.tpage{padding-top:26px;padding-bottom:20px}
+.tpage h1{font:800 clamp(26px,5vw,38px)/1.3 var(--serif);margin:6px 0 10px}
+.tpage h2{font:800 22px/1.4 var(--serif);margin:30px 0 12px}
+.tpage .lead{max-width:70ch;margin:0 0 8px}
+.tpage .crumb,.tpage .tdate,.tpage .tnote{font-size:14px;color:var(--muted)}
+.tpage .crumb a,.tpage .tdate a{color:var(--link)}
+.tnav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.tnav a{padding:5px 14px;border:1px solid var(--rule);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14.5px}
+.tnav a[aria-current="page"]{background:var(--dark);border-color:var(--dark);color:#fff}
+.tlist{margin:0;padding:0 0 0 22px;display:grid;gap:16px}
+.tlist h3{font:700 18px/1.5 var(--serif);margin:0 0 4px}
+.tlist p{margin:0;font-size:14.5px;color:var(--muted)}
+.tlist a,.tfeed a{color:var(--link)}
+.tfeed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tfeed li{padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.tfeed small{display:block;color:var(--muted);font-size:13px}
+.tfeed a{font-weight:600;text-decoration:none}
+.tpage .tnote{margin-top:30px}
