@@ -5,6 +5,7 @@
   --font:"Noto Sans Bengali","Hind Siliguri","Kalpurush",system-ui,sans-serif;
   --serif:"Noto Serif Bengali","Noto Sans Bengali",serif;
   --ease:cubic-bezier(.22,1,.36,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme:dark){:root{
   --ground:#161513; --card:#1C1A18; --raised:#262421; --ink:#EFE9DE; --ink2:#AAA398; --muted:#938D83;
@@ -20,6 +21,18 @@ button{cursor:pointer}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 h2{margin:0;font:600 24px/1.4 var(--serif)}
 .hint{margin:4px 0 16px;font-size:14px;color:var(--muted)}
+/* ব্যাকগ্রাউন্ড গ্রেইন: z-index:-1, তাই লেখা বা বিজ্ঞাপনের ওপরে কিছু পড়ে না */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain)}
+/* মাউস কার্সর: ডট আর পেছনে রিং */
+.cur{position:fixed;left:0;top:0;z-index:100;border-radius:50%;pointer-events:none;opacity:0;translate:-100px -100px}
+.cur-dot{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--ink)}
+.cur-ring{width:40px;height:40px;margin:-20px 0 0 -20px;border:1px solid var(--ink2);transition:scale .2s var(--ease),opacity .2s}
+.cur-ring+.cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px}
+.has-cur,.has-cur *{cursor:none}
+.has-cur input{cursor:text}
+.cur-on .cur{opacity:1}
+.cur-hover .cur-ring{scale:1.4}
+
 .empty{grid-column:1/-1;padding:24px 0;margin:0;color:var(--muted)}
 
 /* হেডার */
@@ -83,7 +96,7 @@ a.seen{opacity:.55}
 .snap-k{margin-left:8px;font:500 12px var(--font);color:var(--accent)}
 
 /* বিষয় বার */
-.catbar{position:sticky;top:0;z-index:30;background:var(--ground);border-block:1px solid var(--line)}
+.catbar{position:sticky;top:0;z-index:30;background:var(--grain),var(--ground);border-block:1px solid var(--line)}
 .catbar-in{display:flex;align-items:center;gap:16px}
 .cats{display:flex;flex:1;min-width:0;gap:4px;padding:8px 0;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}

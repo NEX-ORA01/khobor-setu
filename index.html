@@ -38,6 +38,9 @@ gtag('config','G-TVRQQ0SWF6');
      crossorigin="anonymous"></script>
 </head>
 <body>
+<div class="cur cur-ring" aria-hidden="true"></div>
+<div class="cur cur-ring" aria-hidden="true"></div>
+<div class="cur cur-dot" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="./">
@@ -126,5 +129,27 @@ gtag('config','G-TVRQQ0SWF6');
 </footer>
 <script>document.getElementById("yr").textContent=new Date().getFullYear().toLocaleString("bn-BD",{useGrouping:false})</script>
 <script src="app.js" defer></script>
+<script>
+/* কাস্টম কার্সর; টাচ ডিভাইস ও reduced-motion এ বন্ধ */
+if(matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches){
+  const root=document.documentElement,dot=document.querySelector(".cur-dot");
+  const rings=[...document.querySelectorAll(".cur-ring")].map((el,i)=>({el,x:0,y:0,s:i?.28:.16}));
+  let x=0,y=0,raf=0,on=false;
+  const put=(el,a,b)=>el.style.translate=`${a}px ${b}px`;
+  const tick=()=>{let moving=false;
+    for(const r of rings){r.x+=(x-r.x)*r.s;r.y+=(y-r.y)*r.s;put(r.el,r.x,r.y);
+      if(Math.abs(x-r.x)+Math.abs(y-r.y)>.1)moving=true}
+    raf=moving?requestAnimationFrame(tick):0};
+  const hide=()=>{on=false;root.classList.remove("cur-on")};
+  root.classList.add("has-cur");
+  addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;
+    if(!on){on=true;for(const r of rings){r.x=x;r.y=y;put(r.el,x,y)}root.classList.add("cur-on")}
+    put(dot,x,y);raf||=requestAnimationFrame(tick)},{passive:true});
+  addEventListener("pointerover",e=>{
+    if(e.target.tagName==="IFRAME")return hide();
+    root.classList.toggle("cur-hover",!!e.target.closest("a,button,summary"))});
+  root.addEventListener("pointerleave",hide);
+}
+</script>
 </body>
 </html>
